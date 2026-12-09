@@ -164,12 +164,7 @@ jobs:
             echo "Версия $SPEC новая — готовим публикацию."
           fi
 
-      - name: Ensure npm >= 11.5.1 for OIDC Trusted Publishing
-        if: steps.npm_check.outputs.exists == 'false' && secrets.NPM_TOKEN == ''
-        shell: bash
-        run: npm install -g npm@latest
-
-      - name: Publish to npm
+      - name: Publish to npm (OIDC Trusted Publishing or NPM_TOKEN)
         id: publish_step
         if: steps.npm_check.outputs.exists == 'false'
         shell: bash
@@ -177,16 +172,25 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           set -euo pipefail
+          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
+            echo "NPM_TOKEN не задан — используем npm Trusted Publishing (OIDC)."
+            npm install -g npm@latest
+            unset NODE_AUTH_TOKEN
+          fi
           npm publish --access public --provenance
           echo "published=true" >> "$GITHUB_OUTPUT"
 
       - name: Trigger catalog rebuild and deploy on devos.aicent.ru
-        if: (steps.publish_step.outputs.published == 'true' || inputs.force-catalog-sync) && secrets.CATALOG_DISPATCH_TOKEN != ''
+        if: steps.publish_step.outputs.published == 'true' || inputs.force-catalog-sync
         shell: bash
         env:
           DISPATCH_TOKEN: ${{ secrets.CATALOG_DISPATCH_TOKEN }}
         run: |
           set -euo pipefail
+          if [ -z "${DISPATCH_TOKEN:-}" ]; then
+            echo "CATALOG_DISPATCH_TOKEN не задан — пропуск repository_dispatch."
+            exit 0
+          fi
           # Небольшая пауза, чтобы новый релиз гарантированно проиндексировался на registry.npmjs.org
           sleep 8
           curl -fsS -X POST \
