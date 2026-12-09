@@ -103,7 +103,7 @@ jobs:
           if [ "${{ steps.meta.outputs.has_pnpm }}" = "true" ]; then
             pnpm install --frozen-lockfile || pnpm install --no-frozen-lockfile
           elif [ -f package-lock.json ]; then
-            npm ci
+            npm ci || npm install --no-audit --no-fund
           else
             npm install --no-audit --no-fund
           fi
