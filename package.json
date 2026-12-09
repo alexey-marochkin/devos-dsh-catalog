@@ -1,0 +1,17 @@
+{
+  "name": "devos-dsh-catalog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Единый каталог плагинов Developer OS для DeepSeek Harness (devos.aicent.ru)",
+  "scripts": {
+    "build": "node scripts/build_catalog.mjs",
+    "build:allow-unpublished": "node scripts/build_catalog.mjs --allow-unpublished",
+    "validate": "node scripts/validate_index.mjs dist/dsh-plugins/index.json",
+    "check": "npm run build && npm run validate"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0",
+    "semver": "^7.7.1"
+  }
+}

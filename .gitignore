@@ -1,0 +1,5 @@
+node_modules/
+dist/
+catalog.tar.gz
+expected_index.sha256
+.DS_Store

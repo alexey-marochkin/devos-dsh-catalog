@@ -1,0 +1,91 @@
+name: Build and Deploy DevOS Plugin Catalog
+
+on:
+  push:
+    branches:
+      - main
+  repository_dispatch:
+    types:
+      - plugin-published
+  schedule:
+    # Ежедневная синхронизация свежих версий рекомендуемых сторонних плагинов из npm (07:00 МСК)
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+    inputs:
+      allow_unpublished:
+        description: "Разрешить сборку, если часть @devos-dsh/* ещё не опубликована в npm"
+        required: false
+        type: boolean
+        default: true
+
+concurrency:
+  group: devos-catalog-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout catalog repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install dependencies
+        run: npm ci || npm install --no-audit --no-fund
+
+      - name: Build catalog from catalog.yaml + npm registry
+        run: |
+          if [ "${{ github.event_name == 'workflow_dispatch' && inputs.allow_unpublished == false }}" = "true" ]; then
+            npm run build
+          else
+            npm run build:allow-unpublished
+          fi
+
+      - name: Validate Discover index.json
+        run: npm run validate
+
+      - name: Package dist/dsh-plugins into tar.gz
+        run: |
+          tar -czf catalog.tar.gz -C dist/dsh-plugins .
+          sha256sum dist/dsh-plugins/index.json > expected_index.sha256
+          ls -lh catalog.tar.gz
+
+      - name: Deploy atomically to NS2 (devos-deploy ForceCommand)
+        env:
+          NS2_DEPLOY_SSH_KEY: ${{ secrets.NS2_DEPLOY_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$NS2_DEPLOY_SSH_KEY" > ~/.ssh/devos_deploy_ed25519
+          chmod 600 ~/.ssh/devos_deploy_ed25519
+          cat << 'EOF' > ~/.ssh/known_hosts
+          [88.218.61.217]:48237 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDB6FZncxDjQN1qxF3TF6DXL5d8EAXm1PuY6ORGqPQfs
+          EOF
+          chmod 644 ~/.ssh/known_hosts
+
+          ssh -o BatchMode=yes \
+              -o StrictHostKeyChecking=yes \
+              -o IdentitiesOnly=yes \
+              -o ConnectTimeout=15 \
+              -i ~/.ssh/devos_deploy_ed25519 \
+              -p 48237 \
+              devos-deploy@88.218.61.217 < catalog.tar.gz
+
+      - name: External HTTPS & SHA-256 verification
+        run: |
+          set -euo pipefail
+          EXPECTED=$(awk '{print $1}' expected_index.sha256)
+          LIVE_HASH=$(curl -fsS https://devos.aicent.ru/dsh-plugins/index.json | sha256sum | awk '{print $1}')
+          echo "Expected SHA-256: $EXPECTED"
+          echo "Live     SHA-256: $LIVE_HASH"
+          if [ "$EXPECTED" != "$LIVE_HASH" ]; then
+            echo "::error::SHA-256 index.json на devos.aicent.ru не совпал с собранным артефактом!"
+            exit 1
+          fi
+          curl -fsSI https://devos.aicent.ru/dsh-plugins/index.json | grep -i "access-control-allow-origin: \*"
+          echo "Деплой на https://devos.aicent.ru/dsh-plugins/ успешно подтверждён."

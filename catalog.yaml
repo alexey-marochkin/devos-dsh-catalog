@@ -1,0 +1,480 @@
+# Единый реестр каталога плагинов Developer OS для DeepSeek Harness.
+# Источник правды: версии, даты и engines.dsh подтягиваются автоматически из npm registry при сборке.
+site:
+  baseUrl: "https://devos.aicent.ru/dsh-plugins/"
+  title:
+    ru: "Developer OS"
+    en: "Developer OS"
+  description:
+    ru: "Единый каталог плагинов Developer OS и рекомендованных расширений для DeepSeek Harness. Все пакеты устанавливаются и обновляются из npm."
+    en: "Unified Developer OS plugin catalog and recommended extensions for DeepSeek Harness. All packages install and update from npm."
+  defaultEnginesDsh: ">=0.2.1-rc.1 <0.3.0-0"
+  maxVersionsPerPlugin: 5
+
+categories:
+  models:
+    title:
+      ru: "Модели и подписки"
+      en: "Models and subscriptions"
+  localization:
+    title:
+      ru: "Локализация"
+      en: "Localization"
+  automation:
+    title:
+      ru: "Автоматизация и контроль"
+      en: "Automation and safety"
+  sessions:
+    title:
+      ru: "Сессии и интерфейс"
+      en: "Sessions and UI"
+  memory:
+    title:
+      ru: "Память и поиск"
+      en: "Memory and search"
+  mobile:
+    title:
+      ru: "Мобильный доступ"
+      en: "Mobile access"
+  system:
+    title:
+      ru: "Экосистема и обновления"
+      en: "Ecosystem and updates"
+
+labels:
+  devos:
+    title:
+      ru: "Developer OS"
+      en: "Developer OS"
+  recommended:
+    title:
+      ru: "Рекомендуем в DevOS"
+      en: "Recommended by DevOS"
+  ru:
+    title:
+      ru: "Русский интерфейс"
+      en: "Russian UI"
+  preview:
+    title:
+      ru: "Активное развитие"
+      en: "Active preview"
+
+plugins:
+  # =========================================================================
+  # 1. ПЛАГИНЫ И ФОРКИ DEVELOPER OS (@devos-dsh/*)
+  # =========================================================================
+
+  - slug: "chatgpt-codex"
+    group: "devos"
+    npmPackage: "@devos-dsh/dsh-chatgpt-codex"
+    title: "ChatGPT — Codex"
+    author: "Alexey Marochkin · Developer OS"
+    license: "MIT"
+    repository: "https://github.com/alexey-marochkin/dsh-chatgpt-codex"
+    category: "models"
+    labels: ["devos", "ru"]
+    icon: "chatgpt-codex.svg"
+    cover: "chatgpt-quota-cover.png"
+    description:
+      ru: "Подписка ChatGPT в DSH: модели аккаунта, остатки лимитов, сроки обновления, история переключений и генерация изображений без установки Codex."
+      en: "ChatGPT subscription in DSH: account models, remaining quota, reset times, switch history and image generation without installing Codex."
+    summary: "Подключает модели вашей подписки ChatGPT напрямую к DeepSeek Harness, показывает остатки лимитов и сроки их сброса прямо в интерфейсе и позволяет генерировать изображения."
+    searchTerms: "chatgpt codex openai модели подписка квота лимиты сбросы изображения gpt devos"
+    features:
+      - "Прямая работа с моделями подписки ChatGPT в DeepSeek Harness без отдельного CLI Codex."
+      - "Индикатор остатков лимитов, сроков обновления квоты и доступных сбросов в панели DSH."
+      - "Журнал использования и удобные настройки на русском и английском языках."
+      - "Встроенный инструмент генерации изображений через аккаунт ChatGPT."
+    screenshots:
+      - file: "chatgpt-quota.png"
+        alt: "Панель остатков квот ChatGPT в DSH"
+        caption: "Текущие лимиты и оставшееся время до сброса."
+      - file: "chatgpt-resets-v2.png"
+        alt: "Доступные сбросы квот ChatGPT"
+        caption: "Просмотр и управление доступными сбросами."
+      - file: "chatgpt-settings-v2.png"
+        alt: "Настройки плагина ChatGPT - Codex"
+        caption: "Настройки аккаунта и отображаемых моделей."
+      - file: "chatgpt-history.png"
+        alt: "История работы ChatGPT - Codex"
+        caption: "История событий и переключений."
+
+  - slug: "dsh-antigravity-acp-ru"
+    group: "devos"
+    npmPackage: "@devos-dsh/dsh-antigravity-acp-ru"
+    title: "Gemini через Antigravity ACP"
+    author: "alaic · форк Developer OS"
+    license: "MIT"
+    repository: "https://github.com/alexey-marochkin/dsh-antigravity-acp-ru"
+    category: "models"
+    labels: ["devos", "ru"]
+    icon: "antigravity-acp.svg"
+    description:
+      ru: "Модели Gemini, переключение аккаунтов и остатки квот в DeepSeek Harness через протокол Antigravity ACP с русской локализацией и улучшенным проксированием инструментов DSH."
+      en: "Gemini models, account switching and quota tracking in DeepSeek Harness via Antigravity ACP with Russian localization and improved DSH tool bridging."
+    summary: "Русскоязычный форк бандла Antigravity ACP для работы с моделями Gemini в DeepSeek Harness: отображение квот, выбор аккаунта, адаптация системных политик и инструментов DSH."
+    searchTerms: "gemini джемини google antigravity acp agy модели подписки квота аккаунты русский форк devos"
+    features:
+      - "Подключение моделей Gemini через локальный Antigravity ACP Server с единым интерфейсом в DSH."
+      - "Панель остатков квот, быстрое переключение аккаунтов и наглядные индикаторы моделей."
+      - "Полный перевод интерфейса и настроек на русский язык."
+      - "Стабильное сопоставление MCP-инструментов DSH и восстановление контекста диалога."
+    screenshots:
+      - file: "antigravity-models.png"
+        alt: "Выбор моделей Antigravity ACP"
+        caption: "Индикаторы доступных моделей в строке выбора."
+      - file: "antigravity-quota.png"
+        alt: "Окно остатков квот Antigravity"
+        caption: "Остатки квот и сроки восстановления по моделям."
+      - file: "antigravity-settings.png"
+        alt: "Настройки Antigravity ACP"
+        caption: "Настройки подключения и управления аккаунтами."
+    installNotes:
+      - "Для работы моделей требуется установленный и авторизованный локальный Antigravity ACP Server."
+
+  - slug: "dsh-kimi-code"
+    group: "devos"
+    npmPackage: "@devos-dsh/dsh-kimi-code"
+    title: "Kimi Code"
+    author: "Alexey Marochkin · Developer OS"
+    license: "MIT"
+    repository: "https://github.com/alexey-marochkin/dsh-kimi-code"
+    category: "models"
+    labels: ["devos", "ru"]
+    icon: "kimi-code.svg"
+    description:
+      ru: "Провайдер Kimi Code (Moonshot) для DeepSeek Harness: подключение по подписке/OAuth, модели Kimi и отображение статуса аккаунта."
+      en: "Kimi Code (Moonshot) provider for DeepSeek Harness: OAuth/subscription login, Kimi models and account status."
+    summary: "Добавляет в DeepSeek Harness провайдера Kimi Code для работы с моделями Kimi в кодинговых сессиях с поддержкой авторизации и контроля квот."
+    searchTerms: "kimi code moonshot провайдер модели подписка oauth devos"
+    features:
+      - "Поддержка моделей Kimi Code напрямую внутри DeepSeek Harness."
+      - "Удобный вход в аккаунт и проверка доступности квоты."
+      - "Чистая интеграция с профилями и переключением моделей DSH."
+
+  - slug: "dsh-russian-lang"
+    group: "devos"
+    npmPackage: "@devos-dsh/dsh-russian-lang"
+    title: "Русская локализация DSH"
+    author: "Vadim (@goodandready) · форк Developer OS"
+    license: "MIT"
+    repository: "https://github.com/alexey-marochkin/dsh-russian-lang"
+    category: "localization"
+    labels: ["devos", "ru"]
+    icon: "russian-lang.svg"
+    description:
+      ru: "Полный русский интерфейс DeepSeek Harness и популярных плагинов на базе актуального upstream с уточнёнными подписями PowerShell и переводом CLI для Windows."
+      en: "Complete Russian UI for DeepSeek Harness and popular plugins based on latest upstream, with refined PowerShell labels and Windows CLI localization."
+    summary: "Синхронизированный с upstream форк русской локализации DeepSeek Harness: аккуратные инженерные формулировки, понятные подписи вызовов PowerShell и поддержка Windows CLI."
+    searchTerms: "русский русификатор перевод локализация интерфейс powershell cli dsh russian lang devos"
+    features:
+      - "Актуальный перевод всего интерфейса DSH Desktop, Web, настроек и системных диалогов."
+      - "Улучшенные подписи действий PowerShell — в ленте сразу видно суть выполняемой команды."
+      - "Перевод популярных расширений экосистемы и опциональная локализация CLI для Windows."
+
+  - slug: "dsh-guardian"
+    group: "devos"
+    npmPackage: "@devos-dsh/dsh-guardian"
+    title: "DSH Guardian"
+    author: "Alexey Marochkin · Developer OS"
+    license: "MIT"
+    repository: "https://github.com/alexey-marochkin/dsh-guardian"
+    category: "automation"
+    labels: ["devos", "ru"]
+    icon: "guardian.svg"
+    description:
+      ru: "Надзор за агентом: автоматическая проверка вызовов инструментов второй моделью, контекст диалога, пропуск безопасных чтений, история срабатываний и коррекция промпта."
+      en: "Agent supervision: second-model tool-call review, dialog context, read-only bypass, intervention history and prompt customization."
+    summary: "Добавляет в DeepSeek Harness независимого наблюдателя (Guardian), который оценивает рискованные вызовы инструментов до их выполнения, отсекает лишние проверки на read-only операциях и ведёт журнал вмешательств."
+    searchTerms: "guardian надзор безопасность проверка инструментов согласование аудит история devos"
+    features:
+      - "Проверка вызовов инструментов и команд до исполнения с настраиваемой моделью-контролёром."
+      - "Пропуск безопасных операций чтения и антиспам-контроль курса диалога."
+      - "Гибкая коррекция системного промпта наблюдателя прямо из настроек."
+      - "Визуальная панель, маркеры в чате и полная история срабатываний."
+    screenshots:
+      - file: "guardian-panel-v219.png"
+        alt: "Панель DSH Guardian"
+        caption: "Рабочая панель контроля и текущего статуса надзора."
+      - file: "guardian-marker-v219.png"
+        alt: "Маркеры Guardian в диалоге"
+        caption: "Наглядные пометки проверок прямо в ленте чата."
+      - file: "guardian-models-v219.png"
+        alt: "Выбор модели для DSH Guardian"
+        caption: "Выбор отдельной модели-контролёра."
+      - file: "guardian-settings-v219.png"
+        alt: "Настройки DSH Guardian"
+        caption: "Политики проверок и настройка промпта."
+      - file: "guardian-history-v219.png"
+        alt: "История срабатываний DSH Guardian"
+        caption: "Журнал всех решений и блокировок."
+
+  - slug: "dsh-computer-use-win"
+    group: "devos"
+    npmPackage: "@devos-dsh/dsh-computer-use-win"
+    title: "Управление рабочим столом Windows"
+    author: "Yu-tao-Li · форк Developer OS"
+    license: "MIT"
+    repository: "https://github.com/alexey-marochkin/dsh-computer-use-win"
+    category: "automation"
+    labels: ["devos", "ru", "preview"]
+    icon: "computer-use-win.svg"
+    description:
+      ru: "Управление приложениями Windows и браузером из DeepSeek Harness: UI Automation, OCR, скриншоты, ввод и защищённое заполнение сохранённых паролей через DPAPI."
+      en: "Control Windows desktop apps and browsers from DeepSeek Harness: UI Automation, OCR, screenshots, input and DPAPI-protected password fill."
+    summary: "Русскоязычный форк Windows Computer Use для DSH: предоставляет агенту инструменты UI Automation, OCR и управления окнами/браузером, дополненные защищённым механизмом заполнения паролей через Windows DPAPI."
+    searchTerms: "computer use windows desktop uia ui automation ocr браузер автоматизация экран мышь клавиатура dpapi devos"
+    features:
+      - "Работа с нативными приложениями Windows через дерево UI Automation, скриншоты и OCR."
+      - "Отдельный канал управления вкладками браузера без перехвата фокуса пользователя."
+      - "Защищённое заполнение сохранённых паролей через Windows DPAPI без показа секрета модели."
+      - "Полностью русифицированные настройки и описания инструментов."
+    screenshots:
+      - file: "computer-use-settings-ru.png"
+        alt: "Настройки управления рабочим столом Windows на русском"
+        caption: "Панель настроек Windows Computer Use в DSH Desktop."
+
+  - slug: "dsh-approval-reminder"
+    group: "devos"
+    npmPackage: "@devos-dsh/dsh-approval-reminder"
+    title: "Напоминания о подтверждении"
+    author: "in-clude · форк Developer OS"
+    license: "MIT"
+    repository: "https://github.com/alexey-marochkin/dsh-approval-reminder"
+    category: "automation"
+    labels: ["devos", "ru"]
+    icon: "approval-reminder.svg"
+    description:
+      ru: "Нативные уведомления Windows и звуковые сигналы, когда агент ждёт вашего подтверждения инструмента или завершил длинную задачу."
+      en: "Native Windows notifications and sound alerts when the agent waits for tool approval or completes a long task."
+    summary: "Русскоязычный форк плагина уведомлений для DSH: показывает длительные системные баннеры Windows, чтобы вы не пропускали запросы подтверждения инструментов, пока заняты в другом окне."
+    searchTerms: "уведомления напоминания approval reminder баннер windows звук подтверждение ожидание devos"
+    features:
+      - "Мгновенные нативные уведомления Windows при ожидании одобрения инструмента."
+      - "Поддержка длительного показа баннеров (reminder/long duration) в Windows 11."
+      - "Русский интерфейс настроек, выбор задержки и режима повтора."
+    screenshots:
+      - file: "approval-reminder-win11-ru.png"
+        alt: "Настройка уведомлений Windows 11 для DSH"
+        caption: "Рекомендуемые параметры системных уведомлений Windows 11."
+
+  - slug: "dsh-session-clean-ru"
+    group: "devos"
+    npmPackage: "@devos-dsh/dsh-session-clean-ru"
+    title: "Удаление чатов"
+    author: "Ansellwan · форк Developer OS"
+    license: "MIT"
+    repository: "https://github.com/alexey-marochkin/dsh-session-clean-ru"
+    category: "sessions"
+    labels: ["devos", "ru"]
+    icon: "session-clean-ru.svg"
+    description:
+      ru: "Безопасное удаление одиночных и старых чатов из меню или по точному названию через агента — всегда с явным подтверждением и сохранением вложений."
+      en: "Safe deletion of single or old chats from the menu or by exact title via the agent — always with explicit confirmation and preserved attachments."
+    summary: "Удобная очистка истории чатов в DeepSeek Harness на русском языке: удаление отдельного диалога, массовая уборка по возрасту и инструмент для агента с обязательным подтверждением."
+    searchTerms: "удаление чатов сессий очистка архив уборка подтверждение вложения session clean devos"
+    features:
+      - "Удаление чата прямо из контекстного меню списка сессий с понятным окном подтверждения."
+      - "Массовая очистка старых чатов с предварительным просмотром списка перед удалением."
+      - "Инструмент удаления по точному заголовку для агента (никогда не удаляет активный чат)."
+      - "Проверка вложений без их необратимого удаления с диска."
+    screenshots:
+      - file: "session-clean-menu.png"
+        alt: "Пункт удаления чата в меню DSH"
+        caption: "Быстрый доступ к удалению из меню чата."
+      - file: "session-clean-confirm.png"
+        alt: "Подтверждение удаления чата"
+        caption: "Обязательный диалог подтверждения."
+      - file: "session-clean-cleanup.png"
+        alt: "Окно массовой очистки чатов"
+        caption: "Отбор старых чатов для пакетной уборки."
+      - file: "session-clean-cleanup-done.png"
+        alt: "Результат очистки чатов"
+        caption: "Отчёт после завершения очистки."
+
+  - slug: "dsh-mermaid"
+    group: "devos"
+    npmPackage: "@devos-dsh/dsh-mermaid"
+    title: "Диаграммы Mermaid"
+    author: "mrmolabs · форк Developer OS"
+    license: "MIT"
+    repository: "https://github.com/alexey-marochkin/dsh-mermaid"
+    category: "sessions"
+    labels: ["devos", "ru"]
+    icon: "mermaid.svg"
+    description:
+      ru: "Рендеринг диаграмм Mermaid прямо в сообщениях DeepSeek Harness с масштабированием, просмотром исходника, экспортом и русским интерфейсом."
+      en: "Render Mermaid diagrams directly inside DeepSeek Harness messages with zoom, source toggle, export and Russian UI."
+    summary: "Превращает блоки ```mermaid в ответах агента в интерактивные векторные схемы с масштабированием, переключением исходного кода и поддержкой тёмной/светлой темы."
+    searchTerms: "mermaid диаграммы схемы графы flowchart sequence svg рендер русский форк devos"
+    features:
+      - "Мгновенная отрисовка блок-схем, sequence-, class-, state- и ER-диаграмм прямо в чате."
+      - "Увеличение, панорамирование, копирование кода и сохранение диаграммы."
+      - "Русская локализация интерфейса и настроек рендеринга."
+    screenshots:
+      - file: "mermaid-settings.png"
+        alt: "Настройки рендеринга Mermaid"
+        caption: "Параметры отображения диаграмм Mermaid."
+
+  - slug: "dsh-saynext"
+    group: "devos"
+    npmPackage: "@devos-dsh/dsh-saynext"
+    title: "Подсказки следующего шага (SayNext)"
+    author: "manton · форк Developer OS"
+    license: "MIT"
+    repository: "https://github.com/alexey-marochkin/dsh-saynext"
+    category: "sessions"
+    labels: ["devos", "ru"]
+    icon: "saynext.svg"
+    description:
+      ru: "Подсказывает логичный следующий промпт под ответом агента: русская локализация, настраиваемый промпт, лимит длины и без отправки данных на сторонние серверы."
+      en: "Suggests the next follow-up prompt after agent replies: Russian UI, custom prompt, length limit and zero external data sharing."
+    summary: "Русскоязычный форк SayNext для DeepSeek Harness: предлагает 1–3 уместных продолжения диалога в один клик с настраиваемым шаблоном генерации и полной приватностью."
+    searchTerms: "saynext подсказки следующий шаг промпт продолжение чат кнопки русский форк devos"
+    features:
+      - "Быстрые кнопки-подсказки следующего сообщения сразу после ответа агента."
+      - "Настраиваемый пользовательский промпт (`customPrompt`) и ограничение длины подсказок (`maxSuggestionChars`)."
+      - "Полностью на русском языке и без внешней телеметрии."
+    screenshots:
+      - file: "saynext-preview.png"
+        alt: "Пример работы подсказок SayNext"
+        caption: "Кнопки предложенных следующих шагов под ответом."
+
+  - slug: "dsh-warm-chat-return"
+    group: "devos"
+    npmPackage: "@devos-dsh/dsh-warm-chat-return"
+    title: "Мгновенный возврат в чат"
+    author: "Alexey Marochkin · Developer OS"
+    license: "MIT"
+    repository: "https://github.com/alexey-marochkin/dsh-warm-chat-return"
+    category: "sessions"
+    labels: ["devos", "ru"]
+    icon: "warm-chat-return.svg"
+    description:
+      ru: "Сохраняет «тёплое» состояние при переключении между длинными чатами в DSH, ускоряя возврат и устраняя лишнюю перерисовку."
+      en: "Keeps warm chat state when switching between long DSH threads for instant return without redundant re-rendering."
+    summary: "Лёгкий плагин оптимизации интерфейса DeepSeek Harness: делает переключение между активными длинными чатами плавным и мгновенным."
+    searchTerms: "warm chat return быстрый возврат чат переключение кэш оптимизация ускорение devos"
+    features:
+      - "Мгновенное переключение между ранее открытыми чатами без повторной тяжелой загрузки."
+      - "Сохранение позиции прокрутки и контекста ленты."
+      - "Минимальное потребление ресурсов, не требует ручной настройки."
+
+  - slug: "dsh-mobile"
+    group: "devos"
+    npmPackage: "@devos-dsh/dsh-mobile"
+    title: "DSH Mobile"
+    author: "saya-ch · форк Developer OS"
+    license: "MIT"
+    repository: "https://github.com/alexey-marochkin/dsh-mobile"
+    category: "mobile"
+    labels: ["devos", "ru", "preview"]
+    icon: "dsh-mobile.png"
+    description:
+      ru: "Управление сессиями DeepSeek Harness со смартфона: сопряжение по QR-коду, безопасный удалённый доступ, работа с памятью и русская адаптация."
+      en: "Control DeepSeek Harness sessions from your phone: QR pairing, secure remote access, memory support and Russian localization."
+    summary: "Форк DSH Mobile для удалённой работы с вашими сессиями DSH с телефона Android/iOS: сопряжение, подтверждение действий агента на ходу и адаптация интерфейса для русскоязычных пользователей."
+    searchTerms: "dsh mobile android ios мобильный телефон удалённый доступ qr сопряжение русский форк devos"
+    features:
+      - "Безопасное сопряжение DSH Desktop с мобильным клиентом по QR-коду."
+      - "Просмотр хода работы агента, отправка сообщений и подтверждение действий с телефона."
+      - "Доработки для интеграции с памятью и локализация подсказок на русском языке."
+    extraDownloads:
+      - label: "Скачать тестовый Android APK (v0.8.2)"
+        href: "../assets/dsh-mobile-android-0.8.2-debug-71fecb00.apk"
+
+  # =========================================================================
+  # 2. РЕКОМЕНДУЕМЫЕ СТОРОННИЕ ПЛАГИНЫ ДЛЯ DSH В СОСТАВЕ DEVOS (из npm)
+  # =========================================================================
+
+  - slug: "dsh-mnemon"
+    group: "recommended"
+    npmPackage: "dsh-mnemon"
+    title: "Память и навыки (dsh-mnemon)"
+    author: "omdsh-dev"
+    license: "MIT"
+    repository: "https://github.com/omdsh-dev/dsh-mnemon"
+    category: "memory"
+    labels: ["recommended", "ru"]
+    icon: "dsh-mnemon.svg"
+    description:
+      ru: "Рекомендуемый в DevOS плагин многоуровневой памяти и саморазвивающихся навыков для DSH: USER.md/MEMORY.md, документы проекта, пространства памяти и Git-синхронизация."
+      en: "DevOS-recommended layered memory and self-evolving skills plugin for DSH: USER.md/MEMORY.md, project documents, memory spaces and Git sync."
+    summary: "Многоуровневая система памяти и навыков для DeepSeek Harness со встроенным русским интерфейсом, визуальным редактором в боковой панели и синхронизацией между компьютерами через Git."
+    searchTerms: "mnemon память навыки skills user.md memory.md документы граф git синхронизация рекомендуемые devos"
+    features:
+      - "Три слоя памяти: оперативная (`USER.md` / `MEMORY.md`), документы проекта и долговременные пространства памяти."
+      - "Полоска памяти под каждым ходом агента: видно, какие факты прочитаны и обновлены."
+      - "Управление навыками (`SKILL.md`), версионирование и опциональная самоэволюция."
+      - "Резервное копирование и синхронизация между машинами через приватный Git-репозиторий."
+    installNotes:
+      - "В каталоге Developer OS публикуется оригинальный официальный пакет `dsh-mnemon` из npm без модификаций (русский интерфейс встроен автором)."
+      - "Для локальных Пространств памяти при необходимости дополнительно установите CLI: `npm install --global @mnemon-dev/mnemon`."
+
+  - slug: "dsh-free-search"
+    group: "recommended"
+    npmPackage: "dsh-free-search"
+    title: "Бесплатный веб-поиск (dsh-free-search)"
+    author: "DDDMUC"
+    license: "MIT"
+    repository: "https://github.com/DDDMUC/dsh-free-search"
+    category: "memory"
+    labels: ["recommended"]
+    icon: "dsh-free-search.svg"
+    description:
+      ru: "Рекомендуемый в DevOS мультипоисковый плагин без обязательных API-ключей: более 40 движков (Bing, Exa, Tavily, DuckDuckGo, GitHub, Reddit, видео, погода) и режим глубокого исследования."
+      en: "DevOS-recommended keyless multi-engine web search plugin: 40+ engines (Bing, Exa, Tavily, DuckDuckGo, GitHub, Reddit, video, weather) and research pack mode."
+    summary: "Даёт агенту DeepSeek Harness надёжный поиск в интернете с автоматическим каскадным переключением движков, вертикальным поиском по пакетам/статьям, поиском по платформам и кэшированием прочитанных страниц."
+    searchTerms: "free search веб поиск интернет bing ddg exa tavily research погода видео github рекомендуемые devos"
+    features:
+      - "Работает «из коробки» без платных API-ключей с автоматическим fallback между десятками движков."
+      - "Набор специализированных инструментов: `multi_search`, `advanced_search` (с фильтром по времени), `platform_search`, `domain_search`, `video_search`, `weather`."
+      - "Режим `research` для сбора сводного пакета доказательств из нескольких источников и `cache_search` по уже открытым страницам."
+    installNotes:
+      - "В каталоге публикуется оригинальный пакет `dsh-free-search` напрямую из npm."
+
+  - slug: "dshmarket"
+    group: "recommended"
+    npmPackage: "dshmarket"
+    title: "Визуальный маркет плагинов (dshmarket)"
+    author: "dsh-market"
+    license: "MIT"
+    repository: "https://github.com/dsh-market/dsh-market"
+    category: "system"
+    labels: ["recommended"]
+    icon: "dshmarket.svg"
+    fallbackEnginesDsh: ">=0.2.1-rc.1 <0.3.0-0"
+    description:
+      ru: "Рекомендуемый в DevOS визуальный маркетплейс плагинов внутри DSH: удобный просмотр каталогов, поиск, отслеживание обновлений и установка/обновление пакетов из npm в один клик."
+      en: "DevOS-recommended visual plugin marketplace inside DSH: browse catalogs, search, check for updates and install/upgrade npm packages in one click."
+    summary: "Добавляет в DeepSeek Harness наглядный магазин плагинов с проверкой доступных обновлений по npm-реестру и быстрой установкой расширений без ручной правки конфигов."
+    searchTerms: "dshmarket маркет магазин плагинов обновления установка npm каталог рекомендуемые devos"
+    features:
+      - "Единая витрина установленных и доступных плагинов прямо внутри DSH."
+      - "Автоматическая проверка свежих релизов в npm и обновление установленных плагинов в один клик."
+      - "Поддержка пользовательских каталогов (включая `devos.aicent.ru`)."
+    installNotes:
+      - "В каталоге публикуется оригинальный пакет `dshmarket` напрямую из npm."
+
+  - slug: "dsh-plugin-compat-sync"
+    group: "recommended"
+    npmPackage: "dsh-plugin-compat-sync"
+    title: "Синхронизация версий плагинов (dsh-plugin-compat-sync)"
+    author: "chenxiedou"
+    license: "MIT"
+    repository: "https://github.com/chenxiedou/dsh-plugin-compat-sync"
+    category: "system"
+    labels: ["recommended"]
+    icon: "dsh-plugin-compat-sync.svg"
+    fallbackEnginesDsh: ">=0.2.1-rc.1 <0.3.0-0"
+    description:
+      ru: "Рекомендуемый в DevOS служебный плагин автосинхронизации версий встроенных пакетов @deepseek-ai/* при каждом обновлении DeepSeek Harness с автоматическими повторами."
+      en: "DevOS-recommended utility plugin that keeps @deepseek-ai/* profile plugins aligned with the DeepSeek Harness runtime after app upgrades, with backoff retries."
+    summary: "Автоматически выравнивает версии системных пакетов `@deepseek-ai/*` в вашем профиле после обновления самого приложения DeepSeek Harness, чтобы плагины не ломались из-за расхождения версий."
+    searchTerms: "compat sync синхронизация версий обновления совместимость deepseek-ai runtime рекомендуемые devos"
+    features:
+      - "При обновлении DSH Desktop автоматически сверяет и обновляет привязанные пакеты `@deepseek-ai/*` до версии рантайма."
+      - "Устойчив к задержкам публикации в npm: использует стратегию автоматических повторов (backoff)."
+      - "Работает незаметно в фоне и избавляет от ручной переустановки системных зависимостей после апдейта."
+    installNotes:
+      - "В каталоге публикуется оригинальный пакет `dsh-plugin-compat-sync` напрямую из npm."

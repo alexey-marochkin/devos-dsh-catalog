@@ -1,0 +1,522 @@
+#!/usr/bin/env node
+/**
+ * Сборка единого каталога плагинов Developer OS (index.json + HTML-витрина) из catalog.yaml и реестра npm.
+ */
+
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import yaml from 'js-yaml';
+import semver from 'semver';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+const DIST = path.join(ROOT, 'dist', 'dsh-plugins');
+const ASSETS_SRC = path.join(ROOT, 'assets');
+const WEB_SRC = path.join(ROOT, 'web');
+
+const allowUnpublished = process.argv.includes('--allow-unpublished');
+
+/** Экранирование HTML-спецсимволов. */
+function esc(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+/** Преобразует inline-бэктики `code` в <code>...</code> с экранированием остального текста. */
+function renderInline(text) {
+  const parts = String(text ?? '').split(/(`[^`]+`)/g);
+  return parts
+    .map((part) => {
+      if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
+        return `<code>${esc(part.slice(1, -1))}</code>`;
+      }
+      return esc(part);
+    })
+    .join('');
+}
+
+/** Форматирование UNIX timestamp в читаемую дату по-русски. */
+function formatDateRu(tsSeconds) {
+  if (!tsSeconds) return '—';
+  return new Intl.DateTimeFormat('ru-RU', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: 'Europe/Moscow',
+  }).format(new Date(tsSeconds * 1000));
+}
+
+/** Загружает packument пакета из публичного реестра npm с повторами. */
+async function fetchNpmPackument(pkgName) {
+  const encoded = encodeURIComponent(pkgName).replace('%40', '@');
+  const url = `https://registry.npmjs.org/${encoded}`;
+  let lastErr;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(url, {
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'devos-dsh-catalog-builder/1.0',
+        },
+        signal: AbortSignal.timeout(15000),
+      });
+      if (res.status === 404) {
+        return null;
+      }
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status} при запросе ${url}`);
+      }
+      return await res.json();
+    } catch (err) {
+      lastErr = err;
+      if (attempt < 3) {
+        await new Promise((r) => setTimeout(r, 800 * attempt));
+      }
+    }
+  }
+  throw lastErr;
+}
+
+/** Отбирает актуальные версии пакета для Discover v1 (всегда npm, latest первый). */
+function extractVersions(packument, pluginCfg, defaultEnginesDsh, maxVersions) {
+  const versionsMap = packument.versions || {};
+  const timeMap = packument.time || {};
+  const latestTag = packument['dist-tags']?.latest;
+  const includePre = Boolean(pluginCfg.includePrerelease);
+
+  const candidates = [];
+  for (const [ver, meta] of Object.entries(versionsMap)) {
+    if (!semver.valid(ver)) continue;
+    if (meta.deprecated) continue;
+    const isPre = semver.prerelease(ver) !== null;
+    if (isPre && !includePre && ver !== latestTag) continue;
+
+    const rawTime = timeMap[ver];
+    const ts = rawTime ? Math.floor(Date.parse(rawTime) / 1000) : Math.floor(Date.now() / 1000);
+    const dshRange =
+      (meta.engines && typeof meta.engines.dsh === 'string' && semver.validRange(meta.engines.dsh)
+        ? meta.engines.dsh
+        : null) ||
+      pluginCfg.fallbackEnginesDsh ||
+      defaultEnginesDsh;
+
+    candidates.push({
+      version: ver,
+      publishTimestamp: Number.isFinite(ts) && ts > 0 ? ts : Math.floor(Date.now() / 1000),
+      source: { type: 'npm' },
+      engines: { dsh: dshRange },
+      _isLatest: ver === latestTag,
+    });
+  }
+
+  candidates.sort((a, b) => {
+    if (a._isLatest !== b._isLatest) return a._isLatest ? -1 : 1;
+    return semver.rcompare(a.version, b.version);
+  });
+
+  return candidates.slice(0, maxVersions).map(({ _isLatest, ...rest }) => rest);
+}
+
+/** Генерирует общую шапку HTML-документа. */
+function htmlShell({ title, description, canonical, iconHref, body, rootPrefix }) {
+  return `<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#14151b">
+  <link rel="icon" href="${esc(iconHref)}">
+  <link rel="stylesheet" href="/dsh-plugins/style.css">
+  <script src="/dsh-plugins/app.js" defer></script>
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(description)}">
+  <link rel="canonical" href="${esc(canonical)}">
+</head>
+<body>
+  <a class="skip" href="#main">К содержимому</a>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/"><span class="symbol" aria-hidden="true">&gt;_</span>Developer OS</a>
+      <nav aria-label="Навигация">
+        <a href="/dsh-plugins/">Плагины</a>
+        <a href="https://github.com/alexey-marochkin/devos-dsh-catalog">Каталог на GitHub ↗</a>
+      </nav>
+    </header>
+    <main id="main">
+${body}
+    </main>
+    <footer>
+      <span>Developer OS · Единый каталог плагинов DeepSeek Harness</span>
+      <a href="${esc(rootPrefix)}index.json">Индекс Discover (JSON) ↗</a>
+    </footer>
+  </div>
+  <dialog id="screenshot-viewer" aria-labelledby="screenshot-title">
+    <div class="viewer-bar">
+      <strong id="screenshot-title"></strong>
+      <button class="button" id="close-screenshot" type="button">Закрыть</button>
+    </div>
+    <img src="" alt="">
+  </dialog>
+</body>
+</html>
+`;
+}
+
+/** Генерирует карточку плагина для главной страницы. */
+function renderCard(item, categories) {
+  const catTitle = categories[item.category]?.title?.ru || item.category;
+  const isPublished = item.versions.length > 0;
+  const latestVer = isPublished ? `v${item.versions[0].version}` : 'готовится к публикации в npm';
+  const subtitle =
+    item.group === 'recommended'
+      ? `Рекомендуем в DevOS · ${latestVer}`
+      : `Developer OS · ${latestVer}`;
+
+  const coverHtml = item.cover
+    ? `<a class="preview" href="${esc(item.slug)}/" tabindex="-1" aria-hidden="true"><img src="assets/${esc(item.cover)}" alt="" loading="lazy"></a>`
+    : '';
+
+  const tags = [`<span class="tag">${esc(catTitle)}</span>`];
+  if (item.group === 'recommended') {
+    tags.push('<span class="tag recommended">Рекомендуем</span>');
+  } else {
+    tags.push('<span class="tag accent">DevOS</span>');
+  }
+  if (item.labels.includes('ru')) {
+    tags.push('<span class="tag">RU</span>');
+  }
+  if (!isPublished) {
+    tags.push('<span class="tag pending">Скоро в npm</span>');
+  }
+
+  const searchBlob = [
+    item.title,
+    item.slug,
+    item.npmPackage,
+    item.description.ru,
+    item.description.en,
+    item.author,
+    catTitle,
+    item.searchTerms || '',
+  ]
+    .join(' ')
+    .toLocaleLowerCase('ru');
+
+  return `<article id="${esc(item.slug)}" class="plugin-card" data-group="${esc(item.group)}" data-search="${esc(searchBlob)}">
+  ${coverHtml}
+  <div class="card-body">
+    <div class="card-title">
+      <img src="assets/${esc(item.icon)}" width="48" height="48" alt="">
+      <div>
+        <h2><a href="${esc(item.slug)}/">${esc(item.title)}</a></h2>
+        <span class="muted">${esc(subtitle)}</span>
+      </div>
+    </div>
+    <p class="description">${esc(item.description.ru)}</p>
+    <div class="tags">${tags.join('')}</div>
+    <div class="card-bottom">
+      <a class="muted" href="${esc(item.repository)}">GitHub ↗</a>
+      <a class="button" href="${esc(item.slug)}/">Подробнее <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</article>`;
+}
+
+/** Генерирует детальную HTML-страницу конкретного плагина. */
+function renderPluginPage(item, catalog) {
+  const catTitle = catalog.categories[item.category]?.title?.ru || item.category;
+  const isPublished = item.versions.length > 0;
+  const latest = isPublished ? item.versions[0] : null;
+  const npmUrl = `https://www.npmjs.com/package/${encodeURIComponent(item.npmPackage).replace('%40', '@').replace('%2F', '/')}`;
+  const cliCmd = `dsh plugin add ${item.npmPackage}`;
+
+  const facts = [
+    `<span>Пакет <strong>${esc(item.npmPackage)}</strong></span>`,
+    `<span>Версия <strong>${latest ? esc(latest.version) : 'готовится'}</strong></span>`,
+    `<span>Совместимость <strong>DSH ${esc(latest ? latest.engines.dsh : catalog.site.defaultEnginesDsh)}</strong></span>`,
+    `<span>Лицензия <strong>${esc(item.license || 'MIT')}</strong></span>`,
+    `<span>Источник <strong>npm</strong></span>`,
+  ];
+
+  const actions = [
+    `<a class="button primary" href="#install">Установить</a>`,
+    `<a class="button" href="${esc(item.repository)}">Репозиторий ↗</a>`,
+    `<a class="button" href="${esc(npmUrl)}">Пакет в npm ↗</a>`,
+  ];
+  if (Array.isArray(item.extraDownloads)) {
+    for (const dl of item.extraDownloads) {
+      actions.push(`<a class="button" href="${esc(dl.href)}">${esc(dl.label)} ↓</a>`);
+    }
+  }
+
+  const featuresHtml =
+    Array.isArray(item.features) && item.features.length > 0
+      ? `<section class="section">
+      <h2>Возможности</h2>
+      <ul>
+        ${item.features.map((f) => `<li>${renderInline(f)}</li>`).join('\n        ')}
+      </ul>
+    </section>`
+      : '';
+
+  const galleryHtml =
+    Array.isArray(item.screenshots) && item.screenshots.length > 0
+      ? `<section class="section">
+      <h2>Скриншоты</h2>
+      <div class="gallery">
+        ${item.screenshots
+          .map(
+            (s) => `<figure>
+          <a href="../assets/${esc(s.file)}" data-screenshot>
+            <img src="../assets/${esc(s.file)}" alt="${esc(s.alt)}" loading="lazy">
+          </a>
+          <figcaption>${esc(s.caption || s.alt)}</figcaption>
+        </figure>`
+          )
+          .join('\n        ')}
+      </div>
+    </section>`
+      : '';
+
+  const notesHtml =
+    Array.isArray(item.installNotes) && item.installNotes.length > 0
+      ? `<ul>${item.installNotes.map((n) => `<li>${renderInline(n)}</li>`).join('')}</ul>`
+      : '';
+
+  const versionsRows = isPublished
+    ? item.versions
+        .map(
+          (v) =>
+            `<tr><td><code>${esc(v.version)}</code></td><td>${esc(formatDateRu(v.publishTimestamp))}</td><td><code>${esc(v.engines.dsh)}</code></td><td>npm</td></tr>`
+        )
+        .join('\n')
+    : `<tr><td colspan="4" class="muted">Пакет находится в процессе первичной публикации в npm.</td></tr>`;
+
+  const eyebrow = item.group === 'recommended' ? `Рекомендуем в DevOS · ${catTitle}` : catTitle;
+
+  const body = `
+      <a class="breadcrumb" href="../">← Все плагины</a>
+      <section class="hero">
+        <div class="plugin-hero">
+          <img src="../assets/${esc(item.icon)}" width="88" height="88" alt="">
+          <div>
+            <div class="eyebrow">${esc(eyebrow)}</div>
+            <h1>${esc(item.title)}</h1>
+          </div>
+        </div>
+        <p class="lead">${esc(item.summary || item.description.ru)}</p>
+        <div class="facts">${facts.join('')}</div>
+        <div class="actions">${actions.join('')}</div>
+      </section>
+      ${featuresHtml}
+      ${galleryHtml}
+      <section class="section" id="install">
+        <h2>Установка и автообновление</h2>
+        <ol class="steps">
+          <li>В DeepSeek Harness включите <strong>Custom plugin indexes</strong> (если используете встроенный Discover) или откройте <strong>dshmarket</strong>.</li>
+          <li>Добавьте источник каталога Developer OS: <code>${esc(catalog.site.baseUrl)}index.json</code>.</li>
+          <li>Установите <strong>${esc(item.title)}</strong>. Пакет скачивается напрямую из <code>npm</code> и автоматически получает обновления через Discover / <code>dshmarket</code>.</li>
+        </ol>
+        ${notesHtml}
+        <div class="cli-box">
+          <p class="muted">Или установите из терминала / на сервере (<code>dsh web</code>):</p>
+          <pre class="command" id="cli-command">${esc(cliCmd)}</pre>
+          <div class="cli-actions">
+            <button class="button" id="copy-cli" type="button">Копировать команду</button>
+            <span id="cli-status" class="status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+      <section class="source" aria-labelledby="source-title">
+        <div class="source-top">
+          <h2 id="source-title">Подключите каталог к DSH</h2>
+          <span class="muted">Discover → Add index source</span>
+        </div>
+        <div class="url-row">
+          <label class="sr-only" for="catalog-url">URL каталога Discover</label>
+          <input id="catalog-url" readonly value="${esc(catalog.site.baseUrl)}index.json" spellcheck="false">
+          <button class="button primary" id="copy-source" type="button">Копировать ссылку</button>
+        </div>
+        <p id="copy-status" class="status" role="status" aria-live="polite"></p>
+      </section>
+      <section class="section">
+        <h2>Выпуски в npm</h2>
+        <table class="versions-table">
+          <thead>
+            <tr><th>Версия</th><th>Дата публикации</th><th>Совместимость DSH</th><th>Источник</th></tr>
+          </thead>
+          <tbody>
+            ${versionsRows}
+          </tbody>
+        </table>
+      </section>
+      <section class="section">
+        <h2>Автор и исходники</h2>
+        <p class="muted">${esc(item.author)} · Лицензия ${esc(item.license || 'MIT')}. Плагин не является официальным продуктом DeepSeek.</p>
+      </section>`;
+
+  return htmlShell({
+    title: `${item.title} — Developer OS`,
+    description: item.description.ru,
+    canonical: `${catalog.site.baseUrl}${item.slug}/`,
+    iconHref: `/dsh-plugins/assets/${item.icon}`,
+    body,
+    rootPrefix: '../',
+  });
+}
+
+async function main() {
+  const rawYaml = await fs.readFile(path.join(ROOT, 'catalog.yaml'), 'utf8');
+  const catalog = yaml.load(rawYaml);
+  const baseUrl = catalog.site.baseUrl;
+  const defaultEngines = catalog.site.defaultEnginesDsh || '>=0.2.1-rc.1 <0.3.0-0';
+  const maxVersions = catalog.site.maxVersionsPerPlugin || 5;
+
+  await fs.rm(DIST, { recursive: true, force: true });
+  await fs.mkdir(path.join(DIST, 'assets'), { recursive: true });
+
+  // Копируем web/style.css, web/app.js и все ассеты
+  await fs.copyFile(path.join(WEB_SRC, 'style.css'), path.join(DIST, 'style.css'));
+  await fs.copyFile(path.join(WEB_SRC, 'app.js'), path.join(DIST, 'app.js'));
+  const assetEntries = await fs.readdir(ASSETS_SRC, { withFileTypes: true });
+  for (const ent of assetEntries) {
+    if (ent.isFile()) {
+      await fs.copyFile(path.join(ASSETS_SRC, ent.name), path.join(DIST, 'assets', ent.name));
+    }
+  }
+
+  // Загружаем актуальные метаданные из npm параллельно
+  const resolved = await Promise.all(
+    catalog.plugins.map(async (pluginCfg) => {
+      const packument = await fetchNpmPackument(pluginCfg.npmPackage);
+      if (!packument) {
+        if (!allowUnpublished) {
+          throw new Error(
+            `Пакет ${pluginCfg.npmPackage} не найден в npm. Опубликуйте его или запустите с --allow-unpublished.`
+          );
+        }
+        console.warn(`[WARN] Пакет ${pluginCfg.npmPackage} ещё не опубликован в npm — будет скрыт из index.json до публикации.`);
+        return { ...pluginCfg, versions: [] };
+      }
+      const versions = extractVersions(packument, pluginCfg, defaultEngines, maxVersions);
+      if (versions.length === 0) {
+        if (!allowUnpublished) {
+          throw new Error(`Для пакета ${pluginCfg.npmPackage} в npm не найдено ни одной подходящей версии.`);
+        }
+        console.warn(`[WARN] Для ${pluginCfg.npmPackage} нет подходящих версий — пропущен в index.json.`);
+      } else {
+        console.log(`[OK] ${pluginCfg.npmPackage} -> latest ${versions[0].version} (${versions.length} верс., dsh ${versions[0].engines.dsh})`);
+      }
+      return { ...pluginCfg, versions };
+    })
+  );
+
+  // Собираем Discover v1 index.json (только опубликованные в npm пакеты)
+  const indexPlugins = resolved
+    .filter((p) => p.versions.length > 0)
+    .map((p) => ({
+      name: p.npmPackage,
+      title: p.title,
+      description: p.description,
+      icon: `${baseUrl}assets/${p.icon}`,
+      author: p.author,
+      homepage: `${baseUrl}${p.slug}/`,
+      repository: { url: p.repository },
+      metadata: {
+        category: p.category,
+        labels: p.labels,
+      },
+      versions: p.versions,
+    }));
+
+  const indexJson = {
+    format: 1,
+    title: catalog.site.title,
+    description: catalog.site.description,
+    metadata: {
+      categories: catalog.categories,
+      labels: catalog.labels,
+    },
+    plugins: indexPlugins,
+  };
+
+  await fs.writeFile(
+    path.join(DIST, 'index.json'),
+    JSON.stringify(indexJson, null, 2) + '\n',
+    'utf8'
+  );
+
+  // Генерируем индивидуальные страницы для каждого плагина
+  for (const item of resolved) {
+    const slugDir = path.join(DIST, item.slug);
+    await fs.mkdir(slugDir, { recursive: true });
+    const pageHtml = renderPluginPage(item, catalog);
+    await fs.writeFile(path.join(slugDir, 'index.html'), pageHtml, 'utf8');
+  }
+
+  // Генерируем главную страницу каталога
+  const devosCount = resolved.filter((p) => p.group === 'devos').length;
+  const recCount = resolved.filter((p) => p.group === 'recommended').length;
+  const cardsHtml = resolved.map((p) => renderCard(p, catalog.categories)).join('\n');
+
+  const mainBody = `
+      <section class="hero">
+        <div class="eyebrow">Единый каталог расширений</div>
+        <h1>Плагины для вашей<br>инженерной среды.</h1>
+        <p class="lead">Плагины и русскоязычные форки Developer OS (<code>@devos-dsh/*</code>), а также рекомендованные расширения экосистемы DeepSeek Harness. Всё устанавливается и обновляется из единого источника npm.</p>
+      </section>
+      <section class="source" aria-labelledby="source-title">
+        <div class="source-top">
+          <h2 id="source-title">Подключите каталог к DSH</h2>
+          <span class="muted">Discover → Add index source</span>
+        </div>
+        <div class="url-row">
+          <label class="sr-only" for="catalog-url">URL каталога Discover</label>
+          <input id="catalog-url" readonly value="${esc(baseUrl)}index.json" spellcheck="false">
+          <button class="button primary" id="copy-source" type="button">Копировать ссылку</button>
+        </div>
+        <p id="copy-status" class="status" role="status" aria-live="polite"></p>
+        <p>Включите <strong>Custom plugin indexes</strong> в экспериментальных плагинах DSH, добавьте ссылку и выберите источник <strong>Developer OS</strong>. Новые версии из npm подтягиваются автоматически.</p>
+      </section>
+      <div class="filter-tabs" role="group" aria-label="Фильтр по группе плагинов">
+        <button class="filter-tab active" type="button" data-filter-group="all" aria-pressed="true">Все (${resolved.length})</button>
+        <button class="filter-tab" type="button" data-filter-group="devos" aria-pressed="false">Плагины DevOS (${devosCount})</button>
+        <button class="filter-tab" type="button" data-filter-group="recommended" aria-pressed="false">Рекомендуемые для DSH (${recCount})</button>
+      </div>
+      <div class="toolbar">
+        <label class="search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="sr-only">Поиск плагинов</span>
+          <input id="search" type="search" placeholder="Поиск по названию, возможностям или пакету npm...">
+        </label>
+        <span id="result-count" class="count">Найдено: ${resolved.length}</span>
+      </div>
+      <div class="grid">
+        ${cardsHtml}
+      </div>
+      <p id="empty" class="empty" hidden>Ничего не найдено по вашему запросу.</p>`;
+
+  const mainHtml = htmlShell({
+    title: 'Плагины для DSH — Developer OS',
+    description: catalog.site.description.ru,
+    canonical: baseUrl,
+    iconHref: '/dsh-plugins/assets/chatgpt-codex.svg',
+    body: mainBody,
+    rootPrefix: '',
+  });
+
+  await fs.writeFile(path.join(DIST, 'index.html'), mainHtml, 'utf8');
+  console.log(
+    `Готово: собрано ${resolved.length} страниц плагинов, ${indexPlugins.length} опубликовано в Discover index.json.`
+  );
+}
+
+main().catch((err) => {
+  console.error('[build_catalog] Ошибка:', err);
+  process.exit(1);
+});
