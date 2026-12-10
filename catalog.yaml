@@ -122,13 +122,16 @@ plugins:
     screenshots:
       - file: "antigravity-models.png"
         alt: "Выбор моделей Antigravity ACP"
-        caption: "Индикаторы доступных моделей в строке выбора."
+        caption: "Выбор моделей Gemini, Orchestrator и Claude в списке DSH."
       - file: "antigravity-quota.png"
         alt: "Окно остатков квот Antigravity"
-        caption: "Остатки квот и сроки восстановления по моделям."
+        caption: "Остатки квот и сроки восстановления по группам моделей."
       - file: "antigravity-settings.png"
-        alt: "Настройки Antigravity ACP"
-        caption: "Настройки подключения и управления аккаунтами."
+        alt: "Настройки аккаунтов Antigravity ACP"
+        caption: "Управление аккаунтами, тарифом и квотами на русском языке."
+      - file: "antigravity-settings-connection.png"
+        alt: "Настройки подключения Antigravity ACP"
+        caption: "Вариант запуска ACP, прокси, режим сессии и таймауты."
     installNotes:
       - "Для работы моделей требуется установленный и авторизованный локальный Antigravity ACP Server."
 
