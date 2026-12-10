@@ -1,6 +1,6 @@
 # Developer OS — Единый каталог плагинов DeepSeek Harness
 
-Репозиторий управляет публичным каталогом плагинов **https://devos.aicent.ru/dsh-plugins/** (формат Discover v1: `https://devos.aicent.ru/dsh-plugins/index.json`) и общим CI-пайплайном публикации плагинов организации `@devos-dsh/*` в `npm`.
+Репозиторий управляет публичным каталогом плагинов **https://devos.aicent.ru/dsh-plugins/** (встроенный Discover v1: `https://devos.aicent.ru/dsh-plugins/index.json`, плагин `dshmarket`: `https://devos.aicent.ru/dsh-plugins/dshmarket.json`) и общим CI-пайплайном публикации плагинов организации `@devos-dsh/*` в `npm`.
 
 ## Как устроена единая система
 

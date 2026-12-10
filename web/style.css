@@ -16,4 +16,13 @@
 .versions-table th,.versions-table td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
 .versions-table th{color:var(--muted);font-weight:500}
 .versions-table code{font-family:Consolas,monospace;font-size:13px}
+.source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}
+.source-item{border:1px solid var(--line);border-radius:10px;padding:16px;background:rgba(20,21,27,.55)}
+.source-item-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:15px}
+.source-item .status{min-height:1.2em;margin:8px 0 0;font-size:13px;color:var(--secondary)}
+.steps.compact{margin:10px 0 0;padding-left:20px;font-size:13px;color:var(--muted);line-height:1.55}
+.steps.compact li{margin:4px 0}
+.steps.compact strong{color:var(--text);font-weight:600}
+.footer-links{display:flex;gap:18px;flex-wrap:wrap}
+@media(max-width:820px){.source-grid{grid-template-columns:1fr}}
 

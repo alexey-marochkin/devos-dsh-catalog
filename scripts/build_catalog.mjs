@@ -122,6 +122,26 @@ function extractVersions(packument, pluginCfg, defaultEnginesDsh, maxVersions) {
   return candidates.slice(0, maxVersions).map(({ _isLatest, ...rest }) => rest);
 }
 
+/** Извлекает владельца репозитория из GitHub URL для поля owner в dshmarket. */
+function extractOwner(repoUrl, fallbackAuthor) {
+  try {
+    const u = new URL(repoUrl);
+    if (u.hostname.toLowerCase() === 'github.com') {
+      const seg = u.pathname.split('/').filter(Boolean)[0];
+      if (seg) return seg;
+    }
+  } catch {
+    // Используем фоллбек ниже
+  }
+  return String(fallbackAuthor || 'Developer OS').trim();
+}
+
+/** Форматирует UNIX timestamp в дату YYYY-MM-DD (UTC) для поля added в dshmarket. */
+function formatIsoDate(tsSeconds) {
+  const date = tsSeconds ? new Date(tsSeconds * 1000) : new Date();
+  return date.toISOString().slice(0, 10);
+}
+
 /** Генерирует общую шапку HTML-документа. */
 function htmlShell({ title, description, canonical, iconHref, body, rootPrefix }) {
   return `<!doctype html>
@@ -152,7 +172,10 @@ ${body}
     </main>
     <footer>
       <span>Developer OS · Единый каталог плагинов DeepSeek Harness</span>
-      <a href="${esc(rootPrefix)}index.json">Индекс Discover (JSON) ↗</a>
+      <span class="footer-links">
+        <a href="${esc(rootPrefix)}index.json">Discover (JSON) ↗</a>
+        <a href="${esc(rootPrefix)}dshmarket.json">dshmarket (JSON) ↗</a>
+      </span>
     </footer>
   </div>
   <dialog id="screenshot-viewer" aria-labelledby="screenshot-title">
@@ -165,6 +188,55 @@ ${body}
 </body>
 </html>
 `;
+}
+
+/** Генерирует блок подключения каталога для Discover и dshmarket. */
+function renderConnectSources(baseUrl) {
+  const discoverUrl = `${baseUrl}index.json`;
+  const marketUrl = `${baseUrl}dshmarket.json`;
+  return `
+      <section class="source" aria-labelledby="source-title">
+        <div class="source-top">
+          <h2 id="source-title">Подключите каталог к DSH</h2>
+          <span class="muted">Discover и dshmarket · автообновление из npm</span>
+        </div>
+        <div class="source-grid">
+          <div class="source-item">
+            <div class="source-item-head">
+              <strong>Встроенный Discover (DSH)</strong>
+              <span class="muted">index.json</span>
+            </div>
+            <div class="url-row">
+              <label class="sr-only" for="catalog-url">URL каталога Discover</label>
+              <input id="catalog-url" readonly value="${esc(discoverUrl)}" spellcheck="false">
+              <button class="button primary" type="button" data-copy-target="#catalog-url" data-copy-status="#copy-status-discover" data-copy-msg="Ссылка Discover скопирована.">Копировать</button>
+            </div>
+            <p id="copy-status-discover" class="status" role="status" aria-live="polite"></p>
+            <ol class="steps compact">
+              <li>Откройте <strong>Настройки → Плагины</strong> и в самом низу в блоке <strong>Экспериментальные плагины</strong> включите <strong>Пользовательские индексы плагинов</strong> (<em>Custom plugin indexes</em>).</li>
+              <li>Вверху страницы <strong>Плагины</strong> откройте вкладку <strong>Откройте для себя</strong> (<em>Discover</em>) → <strong>Добавить источник индекса</strong> (<em>Add index source</em>).</li>
+              <li>Вставьте ссылку выше и нажмите <strong>Добавить</strong>.</li>
+            </ol>
+          </div>
+          <div class="source-item">
+            <div class="source-item-head">
+              <strong>Плагин dshmarket</strong>
+              <span class="muted">dshmarket.json</span>
+            </div>
+            <div class="url-row">
+              <label class="sr-only" for="dshmarket-url">URL каталога dshmarket</label>
+              <input id="dshmarket-url" readonly value="${esc(marketUrl)}" spellcheck="false">
+              <button class="button primary" type="button" data-copy-target="#dshmarket-url" data-copy-status="#copy-status-market" data-copy-msg="Ссылка для dshmarket скопирована.">Копировать</button>
+            </div>
+            <p id="copy-status-market" class="status" role="status" aria-live="polite"></p>
+            <ol class="steps compact">
+              <li>Откройте настройки внутри <strong>DSH Market</strong>.</li>
+              <li>Прокрутите вниз и раскройте раздел <strong>Advanced</strong> → <strong>Plugin catalogs</strong> → <strong>Add catalog</strong>.</li>
+              <li>Вставьте ссылку выше и сохраните источник.</li>
+            </ol>
+          </div>
+        </div>
+      </section>`;
 }
 
 /** Генерирует карточку плагина для главной страницы. */
@@ -318,13 +390,13 @@ function renderPluginPage(item, catalog) {
       <section class="section" id="install">
         <h2>Установка и автообновление</h2>
         <ol class="steps">
-          <li>В DeepSeek Harness включите <strong>Custom plugin indexes</strong> (если используете встроенный Discover) или откройте <strong>dshmarket</strong>.</li>
-          <li>Добавьте источник каталога Developer OS: <code>${esc(catalog.site.baseUrl)}index.json</code>.</li>
-          <li>Установите <strong>${esc(item.title)}</strong>. Пакет скачивается напрямую из <code>npm</code> и автоматически получает обновления через Discover / <code>dshmarket</code>.</li>
+          <li><strong>Быстрая установка в DSH:</strong> откройте <strong>Настройки → Плагины → Добавить плагин</strong>, введите имя пакета <code>${esc(item.npmPackage)}</code> и нажмите <strong>Установить</strong>.</li>
+          <li><strong>Через встроенный Discover:</strong> подключите источник <code>${esc(catalog.site.baseUrl)}index.json</code> (см. инструкцию ниже) и установите <strong>${esc(item.title)}</strong> во вкладке <strong>Откройте для себя</strong>.</li>
+          <li><strong>Через dshmarket:</strong> добавьте каталог <code>${esc(catalog.site.baseUrl)}dshmarket.json</code> в <strong>DSH Market → Настройки → Advanced → Plugin catalogs → Add catalog</strong> и установите плагин оттуда.</li>
         </ol>
         ${notesHtml}
         <div class="cli-box">
-          <p class="muted">Или установите из терминала / на сервере (<code>dsh web</code>):</p>
+          <p class="muted">Или установите из терминала / на сервере (для <code>dsh web</code> добавьте <code>--profile web</code>):</p>
           <pre class="command" id="cli-command">${esc(cliCmd)}</pre>
           <div class="cli-actions">
             <button class="button" id="copy-cli" type="button">Копировать команду</button>
@@ -332,18 +404,7 @@ function renderPluginPage(item, catalog) {
           </div>
         </div>
       </section>
-      <section class="source" aria-labelledby="source-title">
-        <div class="source-top">
-          <h2 id="source-title">Подключите каталог к DSH</h2>
-          <span class="muted">Discover → Add index source</span>
-        </div>
-        <div class="url-row">
-          <label class="sr-only" for="catalog-url">URL каталога Discover</label>
-          <input id="catalog-url" readonly value="${esc(catalog.site.baseUrl)}index.json" spellcheck="false">
-          <button class="button primary" id="copy-source" type="button">Копировать ссылку</button>
-        </div>
-        <p id="copy-status" class="status" role="status" aria-live="polite"></p>
-      </section>
+      ${renderConnectSources(catalog.site.baseUrl)}
       <section class="section">
         <h2>Выпуски в npm</h2>
         <table class="versions-table">
@@ -451,6 +512,57 @@ async function main() {
     'utf8'
   );
 
+  // Собираем совместимый каталог для плагина dshmarket (dshmarket.json)
+  const dshmarketCategories = Object.fromEntries(
+    Object.entries(catalog.categories || {}).map(([id, cfg]) => [
+      id,
+      {
+        ru: cfg?.title?.ru || id,
+        en: cfg?.title?.en || cfg?.title?.ru || id,
+      },
+    ])
+  );
+
+  const dshmarketPlugins = resolved
+    .filter((p) => p.versions.length > 0)
+    .map((p) => {
+      const latestTs = p.versions[0]?.publishTimestamp;
+      const screenshots = Array.isArray(p.screenshots)
+        ? p.screenshots.map((s) => `${baseUrl}assets/${s.file}`).slice(0, 6)
+        : [];
+      return {
+        name: p.title,
+        owner: extractOwner(p.repository, p.author),
+        url: p.repository,
+        homepage: `${baseUrl}${p.slug}/`,
+        category: p.category,
+        description: {
+          ru: p.description.ru,
+          en: p.description.en,
+        },
+        npm: p.npmPackage,
+        install: p.npmPackage,
+        added: formatIsoDate(latestTs),
+        ...(screenshots.length > 0 ? { screenshots } : {}),
+      };
+    });
+
+  const dshmarketJson = {
+    label: {
+      ru: catalog.site.title?.ru || 'Developer OS',
+      en: catalog.site.title?.en || 'Developer OS',
+    },
+    updated: formatIsoDate(),
+    categories: dshmarketCategories,
+    plugins: dshmarketPlugins,
+  };
+
+  await fs.writeFile(
+    path.join(DIST, 'dshmarket.json'),
+    JSON.stringify(dshmarketJson, null, 2) + '\n',
+    'utf8'
+  );
+
   // Генерируем индивидуальные страницы для каждого плагина
   for (const item of resolved) {
     const slugDir = path.join(DIST, item.slug);
@@ -470,19 +582,7 @@ async function main() {
         <h1>Плагины для вашей<br>инженерной среды.</h1>
         <p class="lead">Плагины и русскоязычные форки Developer OS (<code>@devos-dsh/*</code>), а также рекомендованные расширения экосистемы DeepSeek Harness. Всё устанавливается и обновляется из единого источника npm.</p>
       </section>
-      <section class="source" aria-labelledby="source-title">
-        <div class="source-top">
-          <h2 id="source-title">Подключите каталог к DSH</h2>
-          <span class="muted">Discover → Add index source</span>
-        </div>
-        <div class="url-row">
-          <label class="sr-only" for="catalog-url">URL каталога Discover</label>
-          <input id="catalog-url" readonly value="${esc(baseUrl)}index.json" spellcheck="false">
-          <button class="button primary" id="copy-source" type="button">Копировать ссылку</button>
-        </div>
-        <p id="copy-status" class="status" role="status" aria-live="polite"></p>
-        <p>Включите <strong>Custom plugin indexes</strong> в экспериментальных плагинах DSH, добавьте ссылку и выберите источник <strong>Developer OS</strong>. Новые версии из npm подтягиваются автоматически.</p>
-      </section>
+      ${renderConnectSources(baseUrl)}
       <div class="filter-tabs" role="group" aria-label="Фильтр по группе плагинов">
         <button class="filter-tab active" type="button" data-filter-group="all" aria-pressed="true">Все (${resolved.length})</button>
         <button class="filter-tab" type="button" data-filter-group="devos" aria-pressed="false">Плагины DevOS (${devosCount})</button>

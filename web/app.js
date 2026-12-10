@@ -31,21 +31,29 @@ for (const btn of groupButtons) {
   });
 }
 
-// Копирует URL источника; при недоступном clipboard выделяет его для ручного копирования.
-async function copySource() {
-  const field = document.querySelector('#catalog-url');
-  const status = document.querySelector('#copy-status');
+// Копирует URL источника по data-copy-target; при недоступном clipboard выделяет текст для ручного копирования.
+async function handleCopyButton(button) {
+  const targetSel = button.dataset.copyTarget;
+  const statusSel = button.dataset.copyStatus;
+  const field = targetSel ? document.querySelector(targetSel) : null;
+  const status = statusSel ? document.querySelector(statusSel) : null;
   if (!field || !status) return;
   try {
-    await navigator.clipboard.writeText(field.value);
-    status.textContent = 'Ссылка скопирована. Добавьте её в источники Discover.';
+    await navigator.clipboard.writeText(field.value ?? field.textContent.trim());
+    status.textContent = button.dataset.copyMsg || 'Ссылка скопирована.';
   } catch {
-    field.focus();
-    field.select();
-    status.textContent = 'Ссылка выделена — скопируйте её сочетанием Ctrl+C.';
+    if (typeof field.select === 'function') {
+      field.focus();
+      field.select();
+      status.textContent = 'Ссылка выделена — скопируйте её сочетанием Ctrl+C.';
+    } else {
+      status.textContent = 'Не удалось скопировать автоматически. Выделите текст вручную.';
+    }
   }
 }
-document.querySelector('#copy-source')?.addEventListener('click', copySource);
+document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+  btn.addEventListener('click', () => handleCopyButton(btn));
+});
 
 // Копирует точную CLI-команду, показывая понятный результат при запрете clipboard.
 async function copyCliCommand() {

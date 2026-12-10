@@ -118,6 +118,28 @@ async function main() {
   }
 
   console.log(`[validate_index] OK: проверено ${data.plugins.length} плагинов в ${indexPath}`);
+
+  // Проверяем совместимый каталог для dshmarket (dshmarket.json)
+  const marketPath = path.join(distDir, 'dshmarket.json');
+  const market = JSON.parse(await fs.readFile(marketPath, 'utf8'));
+  assert(market && typeof market === 'object' && !Array.isArray(market), 'dshmarket.json должен быть объектом');
+  assert(Array.isArray(market.plugins) && market.plugins.length === data.plugins.length, 'dshmarket.json: plugins должен совпадать по числу с index.json');
+  for (let i = 0; i < market.plugins.length; i++) {
+    const p = market.plugins[i];
+    const base = `dshmarket.plugins[${i}]`;
+    assert(typeof p.name === 'string' && p.name.trim().length > 0, `${base}.name пуст`);
+    checkHttpsUrl(p.url, `${base}.url`, true);
+    assert(typeof p.category === 'string' && p.category.trim().length > 0, `${base}.category пуст`);
+    assert(typeof p.npm === 'string' && PACKAGE_NAME_RE.test(p.npm), `${base}.npm некорректен: ${p.npm}`);
+    assert(typeof p.install === 'string' && p.install.trim().length > 0, `${base}.install пуст`);
+    checkLocalizedText(p.description, `${base}.description`);
+    if (Array.isArray(p.screenshots)) {
+      for (const shot of p.screenshots) {
+        assert(typeof shot === 'string' && /^https:\/\//u.test(shot), `${base}.screenshots должен содержать https:// URL`);
+      }
+    }
+  }
+  console.log(`[validate_index] OK: проверено ${market.plugins.length} плагинов в ${marketPath}`);
 }
 
 main().catch((err) => {
