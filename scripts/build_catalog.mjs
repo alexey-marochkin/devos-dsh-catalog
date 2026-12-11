@@ -526,6 +526,7 @@ async function main() {
   const dshmarketPlugins = resolved
     .filter((p) => p.versions.length > 0)
     .map((p) => {
+      const latestVersion = p.versions[0]?.version;
       const latestTs = p.versions[0]?.publishTimestamp;
       const screenshots = Array.isArray(p.screenshots)
         ? p.screenshots.map((s) => `${baseUrl}assets/${s.file}`).slice(0, 6)
@@ -542,6 +543,7 @@ async function main() {
         },
         npm: p.npmPackage,
         install: p.npmPackage,
+        ...(latestVersion ? { version: latestVersion } : {}),
         added: formatIsoDate(latestTs),
         ...(screenshots.length > 0 ? { screenshots } : {}),
       };

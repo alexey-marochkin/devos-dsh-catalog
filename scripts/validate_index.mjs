@@ -132,6 +132,7 @@ async function main() {
     assert(typeof p.category === 'string' && p.category.trim().length > 0, `${base}.category пуст`);
     assert(typeof p.npm === 'string' && PACKAGE_NAME_RE.test(p.npm), `${base}.npm некорректен: ${p.npm}`);
     assert(typeof p.install === 'string' && p.install.trim().length > 0, `${base}.install пуст`);
+    assert(p.version === data.plugins[i].versions[0]?.version, `${base}.version не совпадает с актуальной версией в index.json`);
     checkLocalizedText(p.description, `${base}.description`);
     if (Array.isArray(p.screenshots)) {
       for (const shot of p.screenshots) {
