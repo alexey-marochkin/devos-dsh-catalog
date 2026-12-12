@@ -64,6 +64,29 @@ plugins:
   # 1. ПЛАГИНЫ И ФОРКИ DEVELOPER OS (@devos-dsh/*)
   # =========================================================================
 
+  - slug: "billion-context"
+    group: "devos"
+    npmPackage: "@devos-dsh/billion-context"
+    title: "Billion Context — DevOS"
+    author: "ranxianglei · форк Developer OS"
+    license: "MIT + обязательное указание авторства (см. LICENSE)"
+    repository: "https://github.com/alexey-marochkin/billion-context"
+    category: "memory"
+    labels: ["devos", "ru"]
+    icon: "billion-context.svg"
+    description:
+      ru: "Сжимает историю чата предыдущей моделью перед переходом на меньшее окно. Заменяет оригинальный billion-context, не устанавливайте оба пакета одновременно."
+      en: "Compresses chat history with the previous model before switching to a smaller window. Replaces billion-context; do not install both packages."
+    summary: "Продолжайте длинный диалог при смене модели или отключении 1M у Astra. Плагин сохраняет готовые резюме и позволяет вернуть исходные фрагменты."
+    searchTerms: "bili billion context контекст сжатие история compact acp astra 1m devos"
+    features:
+      - "Автоматическое сжатие перед первым запросом с меньшим окном."
+      - "Ручное сжатие до заданного размера: `/compact 200k`."
+      - "Выбор модели для резюме и просмотр истории сжатия на русском языке."
+    installNotes:
+      - "Сначала удалите исходный пакет `billion-context` через менеджер DSH. После установки форка полностью перезапустите DSH и проверьте `/acp`."
+      - "Для резюме фрагменты истории отправляются выбранной модели. Расходуется квота провайдера."
+
   - slug: "chatgpt-codex"
     group: "devos"
     npmPackage: "@devos-dsh/dsh-chatgpt-codex"
