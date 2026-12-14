@@ -264,6 +264,32 @@ plugins:
         alt: "Настройки управления рабочим столом Windows на русском"
         caption: "Панель настроек Windows Computer Use в DSH Desktop."
 
+  - slug: "dsh-remote-cua-win"
+    group: "devos"
+    npmPackage: "@devos-dsh/dsh-remote-cua-win"
+    title: "Удалённый Computer Use (Windows)"
+    author: "Alexey Marochkin · Developer OS"
+    license: "MIT"
+    repository: "https://github.com/alexey-marochkin/dsh-remote-cua-win"
+    category: "automation"
+    labels: ["devos", "ru", "preview"]
+    icon: "remote-cua-win.svg"
+    description:
+      ru: "Удалённое управление рабочим столом и приложениями на серверах Windows (включая Server 2019 и отключённый RDP) по WinRM/PSRP с политикой согласия и one-liner установкой."
+      en: "Remote Windows desktop & application Computer Use (including Windows Server 2019 and disconnected RDP sessions) over WinRM/PSRP with consent policy and one-liner host installer."
+    summary: "Режим 2-в-1 (DSH-плагин + standalone MCP-сервер) для управления удалёнными Windows-машинами без поломки локального Computer Use. Поддерживает несколько хостов, Windows Server 2019, отключённый RDP (WTSDisconnected), Windows DPAPI для паролей и автономную установку хоста одной командой."
+    searchTerms: "remote computer use windows rdp winrm psrp server 2019 wtsdisconnected uia dpapi mcp удаленный рабочий стол devos"
+    features:
+      - "Автономная установка на удалённую Windows-машину одной командой PowerShell (`irm ... | iex`) с проверкой SHA-256 и без изменения системного Node.js."
+      - "Работает на Windows Server 2019 / 2022 / 2025 и Windows 10 / 11, в том числе в отключённых RDP-сеансах (`WTSDisconnected`) через `PrintWindow(2)` и UI Automation."
+      - "Поддержка одного или нескольких удалённых хостов (`additionalHosts`) в настройках плагина и ручного подключения в Коннекторах через `dsh-remote-cua-mcp`."
+      - "Защищённое хранение паролей в Windows DPAPI (`dsh-remote-cua-cred save`) или работа без пароля через Kerberos SSO."
+      - "Политика согласия по умолчанию `deny_until_granted` (управление через `remote_cua_access`) и журнал аудита без секретов и скриншотов."
+    installNotes:
+      - "Предназначен только для клиентских и целевых систем Windows (для macOS у DSH есть отдельный провайдер `@deepseek-ai/dsh-cua-macos`)."
+      - "На удалённой Windows-машине выполните в PowerShell: `irm https://raw.githubusercontent.com/alexey-marochkin/dsh-remote-cua-win/main/install-host.ps1 | iex` и убедитесь, что включён WinRM (`Enable-PSRemoting -Force`)."
+      - "При подключении не под текущим доменным SSO сохраните пароль на клиентском ПК командой `npx -y --package=@devos-dsh/dsh-remote-cua-win dsh-remote-cua-cred save --name srv01`."
+
   - slug: "dsh-approval-reminder"
     group: "devos"
     npmPackage: "@devos-dsh/dsh-approval-reminder"
