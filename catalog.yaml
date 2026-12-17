@@ -206,7 +206,7 @@ plugins:
     npmPackage: "@devos-dsh/dsh-guardian"
     title: "DSH Guardian"
     author: "Alexey Marochkin · Developer OS"
-    license: "MIT"
+    license: "Apache-2.0"
     repository: "https://github.com/alexey-marochkin/dsh-guardian"
     category: "automation"
     labels: ["devos", "ru"]
@@ -396,32 +396,12 @@ plugins:
         alt: "Пример работы подсказок SayNext"
         caption: "Кнопки предложенных следующих шагов под ответом."
 
-  - slug: "dsh-warm-chat-return"
-    group: "devos"
-    npmPackage: "@devos-dsh/dsh-warm-chat-return"
-    title: "Мгновенный возврат в чат"
-    author: "Alexey Marochkin · Developer OS"
-    license: "MIT"
-    repository: "https://github.com/alexey-marochkin/dsh-warm-chat-return"
-    category: "sessions"
-    labels: ["devos", "ru"]
-    icon: "warm-chat-return.svg"
-    description:
-      ru: "Сохраняет «тёплое» состояние при переключении между длинными чатами в DSH, ускоряя возврат и устраняя лишнюю перерисовку."
-      en: "Keeps warm chat state when switching between long DSH threads for instant return without redundant re-rendering."
-    summary: "Лёгкий плагин оптимизации интерфейса DeepSeek Harness: делает переключение между активными длинными чатами плавным и мгновенным."
-    searchTerms: "warm chat return быстрый возврат чат переключение кэш оптимизация ускорение devos"
-    features:
-      - "Мгновенное переключение между ранее открытыми чатами без повторной тяжелой загрузки."
-      - "Сохранение позиции прокрутки и контекста ленты."
-      - "Минимальное потребление ресурсов, не требует ручной настройки."
-
   - slug: "dsh-mobile"
     group: "devos"
     npmPackage: "@devos-dsh/dsh-mobile"
     title: "DSH Mobile"
     author: "saya-ch · форк Developer OS"
-    license: "MIT"
+    license: "Apache-2.0"
     repository: "https://github.com/alexey-marochkin/dsh-mobile"
     category: "mobile"
     labels: ["devos", "ru", "preview"]

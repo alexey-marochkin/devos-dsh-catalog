@@ -82,6 +82,36 @@ async function fetchNpmPackument(pkgName) {
   throw lastErr;
 }
 
+/** Уведомление об опубликованной версии обязательно только для её собственной карточки. */
+async function expectedRelease(plugins) {
+  if (process.env.GITHUB_EVENT_NAME !== 'repository_dispatch') return null;
+  const event = JSON.parse(await fs.readFile(process.env.GITHUB_EVENT_PATH, 'utf8'));
+  const { package: name, version, repo } = event.client_payload ?? {};
+  const plugin = plugins.find(p => p.group === 'devos' && p.npmPackage === name);
+  if (event.action !== 'plugin-published' || !plugin || typeof repo !== 'string' || plugin.repository !== `https://github.com/${repo}` ||
+      typeof version !== 'string' || semver.valid(version) !== version) {
+    throw new Error('Уведомление plugin-published не соответствует реестру каталога или версии SemVer.');
+  }
+  return { name, version };
+}
+
+/** При задержке индексации ждём только объявленный пакет. Не выдаём старую версию за успешный релиз. */
+async function fetchRelease({ name, version }) {
+  const attempts = 13;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    if (attempt > 1) await new Promise(resolve => setTimeout(resolve, 15000));
+    const doc = await fetchNpmPackument(name);
+    const tag = doc?.['dist-tags']?.latest;
+    const target = doc?.versions?.[version];
+    const latest = doc?.versions?.[tag];
+    if (target?.name === name && target.version === version && !target.deprecated &&
+        latest?.name === name && latest.version === tag && !latest.deprecated && semver.valid(tag) &&
+        (tag === version || semver.gt(tag, version))) return doc;
+    console.warn(`[WARN] Ожидается ${name}@${version}, в npm latest: ${tag ?? 'нет'} (${attempt}/${attempts}).`);
+  }
+  throw new Error(`${name}@${version} не подтверждён в npm. Повторите сборку каталога без перевыпуска пакета.`);
+}
+
 /** Отбирает актуальные версии пакета для Discover v1 (всегда npm, latest первый). */
 function extractVersions(packument, pluginCfg, defaultEnginesDsh, maxVersions) {
   const versionsMap = packument.versions || {};
@@ -305,21 +335,21 @@ function renderPluginPage(item, catalog) {
   const isPublished = item.versions.length > 0;
   const latest = isPublished ? item.versions[0] : null;
   const npmUrl = `https://www.npmjs.com/package/${encodeURIComponent(item.npmPackage).replace('%40', '@').replace('%2F', '/')}`;
-  const cliCmd = `dsh plugin add ${item.npmPackage}`;
+  const cliCmd = `dsh plugin --profile web add ${item.npmPackage}`;
 
   const facts = [
     `<span>Пакет <strong>${esc(item.npmPackage)}</strong></span>`,
     `<span>Версия <strong>${latest ? esc(latest.version) : 'готовится'}</strong></span>`,
-    `<span>Совместимость <strong>DSH ${esc(latest ? latest.engines.dsh : catalog.site.defaultEnginesDsh)}</strong></span>`,
+    ...(isPublished ? [`<span>Совместимость <strong>DSH ${esc(latest.engines.dsh)}</strong></span>`] : []),
     `<span>Лицензия <strong>${esc(item.license || 'MIT')}</strong></span>`,
-    `<span>Источник <strong>npm</strong></span>`,
+    ...(isPublished ? ['<span>Источник <strong>npm</strong></span>'] : []),
   ];
 
-  const actions = [
-    `<a class="button primary" href="#install">Установить</a>`,
-    `<a class="button" href="${esc(item.repository)}">Репозиторий ↗</a>`,
-    `<a class="button" href="${esc(npmUrl)}">Пакет в npm ↗</a>`,
-  ];
+  const actions = [`<a class="button" href="${esc(item.repository)}">Репозиторий ↗</a>`];
+  if (isPublished) {
+    actions.unshift('<a class="button primary" href="#install">Установить</a>');
+    actions.push(`<a class="button" href="${esc(npmUrl)}">Пакет в npm ↗</a>`);
+  }
   if (Array.isArray(item.extraDownloads)) {
     for (const dl of item.extraDownloads) {
       actions.push(`<a class="button" href="${esc(dl.href)}">${esc(dl.label)} ↓</a>`);
@@ -387,6 +417,7 @@ function renderPluginPage(item, catalog) {
       </section>
       ${featuresHtml}
       ${galleryHtml}
+      ${isPublished ? `
       <section class="section" id="install">
         <h2>Установка и автообновление</h2>
         <ol class="steps">
@@ -396,7 +427,7 @@ function renderPluginPage(item, catalog) {
         </ol>
         ${notesHtml}
         <div class="cli-box">
-          <p class="muted">Или установите из терминала / на сервере (для <code>dsh web</code> добавьте <code>--profile web</code>):</p>
+          <p class="muted">Команда для профиля <code>web</code>. Если запускаете DSH с другим профилем, замените <code>web</code> его именем. В Desktop используйте раздел «Плагины».</p>
           <pre class="command" id="cli-command">${esc(cliCmd)}</pre>
           <div class="cli-actions">
             <button class="button" id="copy-cli" type="button">Копировать команду</button>
@@ -404,7 +435,7 @@ function renderPluginPage(item, catalog) {
           </div>
         </div>
       </section>
-      ${renderConnectSources(catalog.site.baseUrl)}
+      ${renderConnectSources(catalog.site.baseUrl)}` : ''}
       <section class="section">
         <h2>Выпуски в npm</h2>
         <table class="versions-table">
@@ -437,6 +468,8 @@ async function main() {
   const baseUrl = catalog.site.baseUrl;
   const defaultEngines = catalog.site.defaultEnginesDsh || '>=0.2.1-rc.1 <0.3.0-0';
   const maxVersions = catalog.site.maxVersionsPerPlugin || 5;
+  const release = await expectedRelease(catalog.plugins);
+  const released = release && await fetchRelease(release);
 
   await fs.rm(DIST, { recursive: true, force: true });
   await fs.mkdir(path.join(DIST, 'assets'), { recursive: true });
@@ -454,7 +487,7 @@ async function main() {
   // Загружаем актуальные метаданные из npm параллельно
   const resolved = await Promise.all(
     catalog.plugins.map(async (pluginCfg) => {
-      const packument = await fetchNpmPackument(pluginCfg.npmPackage);
+      const packument = pluginCfg.npmPackage === release?.name ? released : await fetchNpmPackument(pluginCfg.npmPackage);
       if (!packument) {
         if (!allowUnpublished) {
           throw new Error(
@@ -582,7 +615,7 @@ async function main() {
       <section class="hero">
         <div class="eyebrow">Единый каталог расширений</div>
         <h1>Плагины для вашей<br>инженерной среды.</h1>
-        <p class="lead">Плагины и русскоязычные форки Developer OS (<code>@devos-dsh/*</code>), а также рекомендованные расширения экосистемы DeepSeek Harness. Всё устанавливается и обновляется из единого источника npm.</p>
+        <p class="lead">Плагины и русскоязычные форки Developer OS (<code>@devos-dsh/*</code>), а также рекомендованные расширения экосистемы DeepSeek Harness. Опубликованные плагины устанавливаются и обновляются из npm.</p>
       </section>
       ${renderConnectSources(baseUrl)}
       <div class="filter-tabs" role="group" aria-label="Фильтр по группе плагинов">

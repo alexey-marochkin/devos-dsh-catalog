@@ -7,6 +7,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import semver from 'semver';
+import yaml from 'js-yaml';
 
 const PACKAGE_NAME_RE = /^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/u;
 const LANGUAGE_ID_RE = /^[a-z]{2,8}(?:-[a-z0-9]{1,8})*$/u;
@@ -37,6 +38,37 @@ function checkHttpsUrl(raw, jsonPath, allowFragment = false) {
   if (!allowFragment) {
     assert(!raw.includes('?') && !raw.includes('#'), `${jsonPath} не должен содержать query или fragment`);
   }
+}
+
+/** Сверяем с реестром и те страницы, которых пока не должно быть ни в одном индексе. */
+async function checkPages(distDir, plugins) {
+  const catalog = yaml.load(await fs.readFile(new URL('../catalog.yaml', import.meta.url), 'utf8'));
+  const indexed = new Map(plugins.map(p => [p.name, p]));
+  const names = new Set();
+  const slugs = new Set();
+  for (const { slug, npmPackage: name, repository } of catalog.plugins) {
+    assert(/^[a-z0-9-]+$/.test(slug) && !slugs.has(slug), `Недопустимый или повторный slug: ${slug}`);
+    assert(PACKAGE_NAME_RE.test(name) && !names.has(name), `Недопустимый или повторный пакет: ${name}`);
+    slugs.add(slug);
+    names.add(name);
+    const page = await fs.readFile(path.join(distDir, slug, 'index.html'), 'utf8');
+    const plugin = indexed.get(name);
+    assert(page.includes(`<strong>${name}</strong>`), `${slug}: неверное имя пакета`);
+    if (!plugin) {
+      assert(page.includes('<strong>готовится</strong>'), `${slug}: нет версии в индексе и пометки «готовится»`);
+      assert(!/href="#install"|id="(?:install|cli-command|copy-cli)"|www\.npmjs\.com\/package\/|dsh plugin /u.test(page),
+        `${slug}: установка до публикации в npm`);
+      continue;
+    }
+    assert(plugin.homepage === `${catalog.site.baseUrl}${slug}/` && plugin.repository?.url === repository,
+      `${slug}: карточка или репозиторий не совпадает с реестром`);
+    assert(page.includes(`<strong>${plugin.versions[0].version}</strong>`) && !page.includes('<strong>готовится</strong>'),
+      `${slug}: неверная версия на странице`);
+    assert(page.includes('href="#install"') && page.includes('id="install"') && page.includes('id="copy-cli"') &&
+      page.includes(`id="cli-command">dsh plugin --profile web add ${name}</pre>`), `${slug}: неверная команда установки`);
+  }
+  for (const name of indexed.keys()) assert(names.has(name), `Неизвестный пакет в индексе: ${name}`);
+  console.log(`[validate_index] OK: проверено страниц: ${names.size}, с установкой: ${plugins.length}`);
 }
 
 async function main() {
@@ -131,7 +163,10 @@ async function main() {
     checkHttpsUrl(p.url, `${base}.url`, true);
     assert(typeof p.category === 'string' && p.category.trim().length > 0, `${base}.category пуст`);
     assert(typeof p.npm === 'string' && PACKAGE_NAME_RE.test(p.npm), `${base}.npm некорректен: ${p.npm}`);
-    assert(typeof p.install === 'string' && p.install.trim().length > 0, `${base}.install пуст`);
+    assert(p.npm === data.plugins[i].name, `${base}.npm не совпадает с именем в index.json`);
+    assert(p.install === p.npm, `${base}.install не совпадает с именем пакета npm`);
+    assert(p.homepage === data.plugins[i].homepage, `${base}.homepage не совпадает с карточкой в index.json`);
+    assert(p.url === data.plugins[i].repository?.url, `${base}.url не совпадает с репозиторием в index.json`);
     assert(p.version === data.plugins[i].versions[0]?.version, `${base}.version не совпадает с актуальной версией в index.json`);
     checkLocalizedText(p.description, `${base}.description`);
     if (Array.isArray(p.screenshots)) {
@@ -141,6 +176,7 @@ async function main() {
     }
   }
   console.log(`[validate_index] OK: проверено ${market.plugins.length} плагинов в ${marketPath}`);
+  await checkPages(distDir, data.plugins);
 }
 
 main().catch((err) => {

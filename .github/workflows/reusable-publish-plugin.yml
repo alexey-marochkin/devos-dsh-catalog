@@ -8,6 +8,11 @@ on:
         required: false
         type: string
         default: "24"
+      windows-only:
+        description: "Собирать и проверять пакет с os: [win32] на Windows"
+        required: false
+        type: boolean
+        default: false
       build-command:
         description: "Явная команда сборки (если пусто — автоопределение build / build:client)"
         required: false
@@ -52,7 +57,7 @@ permissions:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.windows-only && 'windows-latest' || 'ubuntu-latest' }}
     defaults:
       run:
         working-directory: ${{ inputs.working-directory }}
@@ -191,8 +196,7 @@ jobs:
             echo "CATALOG_DISPATCH_TOKEN не задан — пропуск repository_dispatch."
             exit 0
           fi
-          # Небольшая пауза, чтобы новый релиз гарантированно проиндексировался на registry.npmjs.org
-          sleep 8
+          # Доступность версии в npm проверяет сборщик каталога по данным события.
           curl -fsS -X POST \
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer $DISPATCH_TOKEN" \
