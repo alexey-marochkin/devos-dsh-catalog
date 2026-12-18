@@ -8,7 +8,9 @@
     "build": "node scripts/build_catalog.mjs",
     "build:allow-unpublished": "node scripts/build_catalog.mjs --allow-unpublished",
     "validate": "node scripts/validate_index.mjs dist/dsh-plugins/index.json",
-    "check": "npm run build && npm run validate"
+    "check": "npm run build && npm run validate",
+    "forks:status": "node scripts/sync_forks.mjs --status",
+    "forks:verify": "node scripts/sync_forks.mjs --verify-dir"
   },
   "dependencies": {
     "js-yaml": "^4.1.0",

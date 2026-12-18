@@ -466,7 +466,7 @@ async function main() {
   const rawYaml = await fs.readFile(path.join(ROOT, 'catalog.yaml'), 'utf8');
   const catalog = yaml.load(rawYaml);
   const baseUrl = catalog.site.baseUrl;
-  const defaultEngines = catalog.site.defaultEnginesDsh || '>=0.2.1-rc.1 <0.3.0-0';
+  const defaultEngines = catalog.site.defaultEnginesDsh || '>=0.2.1-rc.1 <0.4.0-0';
   const maxVersions = catalog.site.maxVersionsPerPlugin || 5;
   const release = await expectedRelease(catalog.plugins);
   const released = release && await fetchRelease(release);

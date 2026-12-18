@@ -8,7 +8,7 @@ site:
   description:
     ru: "Единый каталог плагинов Developer OS и рекомендованных расширений для DeepSeek Harness. Все пакеты устанавливаются и обновляются из npm."
     en: "Unified Developer OS plugin catalog and recommended extensions for DeepSeek Harness. All packages install and update from npm."
-  defaultEnginesDsh: ">=0.2.1-rc.1 <0.3.0-0"
+  defaultEnginesDsh: ">=0.2.1-rc.1 <0.4.0-0"
   maxVersionsPerPlugin: 5
 
 categories:
@@ -479,7 +479,7 @@ plugins:
     category: "system"
     labels: ["recommended"]
     icon: "dshmarket.svg"
-    fallbackEnginesDsh: ">=0.2.1-rc.1 <0.3.0-0"
+    fallbackEnginesDsh: ">=0.2.1-rc.1 <0.4.0-0"
     description:
       ru: "Рекомендуемый в DevOS визуальный маркетплейс плагинов внутри DSH: удобный просмотр каталогов, поиск, отслеживание обновлений и установка/обновление пакетов из npm в один клик."
       en: "DevOS-recommended visual plugin marketplace inside DSH: browse catalogs, search, check for updates and install/upgrade npm packages in one click."
@@ -502,7 +502,7 @@ plugins:
     category: "system"
     labels: ["recommended"]
     icon: "dsh-plugin-compat-sync.svg"
-    fallbackEnginesDsh: ">=0.2.1-rc.1 <0.3.0-0"
+    fallbackEnginesDsh: ">=0.2.1-rc.1 <0.4.0-0"
     description:
       ru: "Рекомендуемый в DevOS служебный плагин автосинхронизации версий встроенных пакетов @deepseek-ai/* при каждом обновлении DeepSeek Harness с автоматическими повторами."
       en: "DevOS-recommended utility plugin that keeps @deepseek-ai/* profile plugins aligned with the DeepSeek Harness runtime after app upgrades, with backoff retries."

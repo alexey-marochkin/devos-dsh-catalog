@@ -78,6 +78,7 @@ jobs:
           set -euo pipefail
           NAME=$(node -p "require('./package.json').name")
           VERSION=$(node -p "require('./package.json').version")
+          ENGINES_DSH=$(node -p "require('./package.json').engines?.dsh ?? ''")
           HAS_PNPM=false
           if [ -f pnpm-lock.yaml ]; then
             HAS_PNPM=true
@@ -90,9 +91,20 @@ jobs:
             echo "::error::Имя пакета должно быть в scope @devos-dsh/*, получено: $NAME"
             exit 1
           fi
-          if [[ "$VERSION" == *-local* || "$VERSION" == *-password* ]]; then
-            echo "::error::Для публикации в npm требуется чистая SemVer-версия без -local/-password: $VERSION"
+          if [[ "$VERSION" == *-local* || "$VERSION" == *-password* || "$VERSION" == *-* ]]; then
+            echo "::error::Для публикации в npm требуется чистая SemVer-версия без суффиксов: $VERSION"
             exit 1
+          fi
+          if [ -n "$ENGINES_DSH" ]; then
+            for TARGET_VER in "0.3.0-rc.4" "0.3.0"; do
+              if ! npm exec --yes --package=semver -- semver -p "$TARGET_VER" -r "$ENGINES_DSH" >/dev/null 2>&1; then
+                echo "::error::Поле engines.dsh (\"$ENGINES_DSH\") несовместимо с целевой версией DSH $TARGET_VER"
+                exit 1
+              fi
+            done
+            echo "engines.dsh OK: $ENGINES_DSH"
+          else
+            echo "::warning::Поле engines.dsh не задано в package.json"
           fi
 
       - name: Setup pnpm (if lockfile exists)
@@ -138,8 +150,19 @@ jobs:
       - name: Run tests
         if: ${{ !inputs.skip-tests }}
         shell: bash
+        env:
+          DSH_HOME: ${{ runner.temp }}/dsh-home-isolated
+          XDG_DATA_HOME: ${{ runner.temp }}/xdg-data
+          XDG_CONFIG_HOME: ${{ runner.temp }}/xdg-config
+          XDG_STATE_HOME: ${{ runner.temp }}/xdg-state
+          XDG_CACHE_HOME: ${{ runner.temp }}/xdg-cache
+          PI_CODING_AGENT_DIR: ${{ runner.temp }}/pi-home
+          CODEX_HOME: ${{ runner.temp }}/codex-home
+          HERMES_HOME: ${{ runner.temp }}/hermes-home
+          KIMI_HOME: ${{ runner.temp }}/kimi-home
         run: |
           set -euo pipefail
+          mkdir -p "$DSH_HOME" "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME"
           RUN_CMD="npm run"
           if [ "${{ steps.meta.outputs.has_pnpm }}" = "true" ]; then
             RUN_CMD="pnpm run"
@@ -154,6 +177,35 @@ jobs:
               echo "Скрипт test отсутствует — пропуск шага тестов."
             fi
           fi
+
+      - name: Pre-publish tarball gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm pack --dry-run --ignore-scripts --json > "$RUNNER_TEMP/pack.json"
+          node -e '
+            const fs = require("node:fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const pack = JSON.parse(fs.readFileSync(process.argv[1], "utf8"))[0];
+            const files = new Set((pack.files || []).map((f) => f.path));
+            if (files.size === 0) throw new Error("npm pack вернул пустой список файлов");
+            for (const p of files) {
+              if (/(^|\/)\.env($|\.)/i.test(p) || /(^|\/)\.local\//i.test(p)) {
+                throw new Error(`Запрещённый файл в архиве npm pack: ${p}`);
+              }
+            }
+            const mainEntry = typeof pkg.main === "string" && pkg.main.trim() ? pkg.main.trim().replace(/^\.\//, "") : null;
+            if (mainEntry && !files.has(mainEntry)) {
+              throw new Error(`Заявленный main "${pkg.main}" отсутствует в архиве npm pack`);
+            }
+            if (!mainEntry && typeof pkg.exports?.["."] === "string") {
+              const dotEntry = pkg.exports["."].trim().replace(/^\.\//, "");
+              if (!files.has(dotEntry)) {
+                throw new Error(`Заявленный exports['.'] "${pkg.exports["."]}" отсутствует в архиве npm pack`);
+              }
+            }
+            console.log(`Pre-publish tarball gate OK: ${files.size} файлов в ${pack.filename}`);
+          ' "$RUNNER_TEMP/pack.json"
 
       - name: Check if version already exists in npm
         id: npm_check

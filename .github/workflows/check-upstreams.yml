@@ -1,0 +1,40 @@
+name: Check Upstream Fork Status
+
+on:
+  schedule:
+    # Ежедневная проверка отставания форков DevOS от стабильных релизов апстримов (07:30 МСК)
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-upstreams:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout catalog repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install dependencies
+        run: npm ci || npm install --no-audit --no-fund
+
+      - name: Collect fork status
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          node scripts/sync_forks.mjs --status --json > forks-status.json
+          node scripts/sync_forks.mjs --status --markdown >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload status artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: forks-status
+          path: forks-status.json
+          if-no-files-found: error

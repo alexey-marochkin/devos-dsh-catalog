@@ -1,0 +1,126 @@
+# Единый реестр всех форков плагинов Developer OS (отслеживание стабильных релизов апстримов и правил упаковки).
+targetDshVersions:
+  - "0.3.0-rc.4"
+  - "0.3.0"
+versionPolicy: "max-upstream-or-patch"
+
+forks:
+  - slug: "billion-context"
+    npmPackage: "@devos-dsh/billion-context"
+    ourRepo: "alexey-marochkin/billion-context"
+    ourBranch: "master"
+    upstreamRepo: "ranxianglei/billion-context"
+    upstreamNpm: "billion-context"
+    publishMode: "billion-release-pr"
+    manifestPathAfterStage: "tmp/devos-package/package.json"
+    stageCommand: "node scripts/stage-devos.mjs"
+    requiredFiles:
+      - "scripts/stage-devos.mjs"
+      - "devos/locale/ru.json"
+      - "devos/gate/ru.json"
+      - "tests/preload-test-env.mjs"
+      - "dsh.bundle.patch.yml"
+
+  - slug: "dsh-russian-lang"
+    npmPackage: "@devos-dsh/dsh-russian-lang"
+    ourRepo: "alexey-marochkin/dsh-russian-lang"
+    ourBranch: "main"
+    upstreamRepo: "GooDAnDReaDY/dsh-russian-lang"
+    upstreamNpm: "@goodandready/dsh-russian-lang"
+    publishMode: "reusable-workflow"
+    requiredFiles:
+      - ".github/workflows/devos-publish.yml"
+      - "lib/compat-log.js"
+      - "lib/locales/plugins/compat-sync.json"
+      - "cordis.patch.yml"
+
+  - slug: "dsh-antigravity-acp-ru"
+    npmPackage: "@devos-dsh/dsh-antigravity-acp-ru"
+    ourRepo: "alexey-marochkin/dsh-antigravity-acp-ru"
+    ourBranch: "main"
+    upstreamRepo: "AlaIchhe/dsh-antigravity-acp"
+    upstreamNpm: "dsh-bundle-antigravity-acp"
+    publishMode: "reusable-workflow"
+    requiredFiles:
+      - ".github/workflows/devos-publish.yml"
+      - "cordis.patch.yml"
+      - "README.md"
+
+  - slug: "dsh-computer-use-win"
+    npmPackage: "@devos-dsh/dsh-computer-use-win"
+    ourRepo: "alexey-marochkin/dsh-computer-use-win"
+    ourBranch: "main"
+    upstreamRepo: "Yu-tao-Li/dsh-computer-use-win"
+    upstreamNpm: "dsh-computer-use-win"
+    publishMode: "reusable-workflow"
+    requiredFiles:
+      - ".github/workflows/devos-publish.yml"
+      - "client/strings/ru.json"
+      - "mcp/protected-password.mjs"
+      - "scripts/read-protected-password.ps1"
+    forbiddenFiles:
+      - ".github/workflows/release.yml"
+
+  - slug: "dsh-mobile"
+    npmPackage: "@devos-dsh/dsh-mobile"
+    ourRepo: "alexey-marochkin/dsh-mobile"
+    ourBranch: "main"
+    upstreamRepo: "saya-ch/dsh-mobile"
+    upstreamNpm: "dsh-mobile"
+    publishMode: "tag-release"
+    requiredFiles:
+      - ".github/workflows/release.yml"
+      - "cordis.patch.yml"
+      - "README.md"
+
+  - slug: "dsh-approval-reminder"
+    npmPackage: "@devos-dsh/dsh-approval-reminder"
+    ourRepo: "alexey-marochkin/dsh-approval-reminder"
+    ourBranch: "main"
+    upstreamRepo: "In-clude/dsh-approval-reminder"
+    upstreamNpm: "dsh-approval-reminder"
+    publishMode: "reusable-workflow"
+    requiredFiles:
+      - ".github/workflows/devos-publish.yml"
+      - "native-controller.mjs"
+      - "windows-activation.mjs"
+      - "cordis.patch.yml"
+    forbiddenFiles:
+      - ".github/workflows/release.yml"
+
+  - slug: "dsh-saynext"
+    npmPackage: "@devos-dsh/dsh-saynext"
+    ourRepo: "alexey-marochkin/dsh-saynext"
+    ourBranch: "main"
+    upstreamRepo: "mantonlove/dsh-saynext"
+    upstreamNpm: "dsh-saynext"
+    publishMode: "reusable-workflow"
+    requiredFiles:
+      - ".github/workflows/devos-publish.yml"
+      - "cordis.patch.yml"
+      - "lib/client.js"
+    forbiddenFiles:
+      - ".github/workflows/release.yml"
+
+  - slug: "dsh-mermaid"
+    npmPackage: "@devos-dsh/dsh-mermaid"
+    ourRepo: "alexey-marochkin/dsh-mermaid"
+    ourBranch: "main"
+    upstreamRepo: "MrmoLabs/dsh-mermaid"
+    upstreamNpm: "dsh-mermaid"
+    publishMode: "reusable-workflow"
+    requiredFiles:
+      - ".github/workflows/devos-publish.yml"
+      - "cordis.patch.yml"
+
+  - slug: "dsh-session-clean-ru"
+    npmPackage: "@devos-dsh/dsh-session-clean-ru"
+    ourRepo: "alexey-marochkin/dsh-session-clean-ru"
+    ourBranch: "main"
+    upstreamRepo: "Ansellwan/DeepSeekHarness-Session-Delete"
+    upstreamNpm: null
+    upstreamTagPattern: "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
+    publishMode: "reusable-workflow"
+    requiredFiles:
+      - ".github/workflows/devos-publish.yml"
+      - "cordis.patch.yml"
