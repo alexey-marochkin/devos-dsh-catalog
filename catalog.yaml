@@ -290,6 +290,33 @@ plugins:
       - "На удалённой Windows-машине выполните в PowerShell: `irm https://raw.githubusercontent.com/alexey-marochkin/dsh-remote-cua-win/main/install-host.ps1 | iex` и убедитесь, что включён WinRM (`Enable-PSRemoting -Force`)."
       - "При подключении не под текущим доменным SSO сохраните пароль на клиентском ПК командой `npx -y --package=@devos-dsh/dsh-remote-cua-win dsh-remote-cua-cred save --name srv01`."
 
+  - slug: "browser-use"
+    group: "devos"
+    npmPackage: "@devos-dsh/browser-use"
+    title: "Browser Use"
+    author: "Alexey Marochkin · Developer OS"
+    license: "MIT"
+    repository: "https://github.com/alexey-marochkin/dsh-browser-use"
+    category: "automation"
+    labels: ["devos", "ru", "preview"]
+    icon: "browser-use.svg"
+    fallbackEnginesDsh: ">=0.3.0-0"
+    description:
+      ru: "Управление браузером Chrome из DeepSeek Harness: отдельное видимое окно текущего чата для ручного входа, фоновый Playwright Chrome и экономия контекста через on-demand загрузку инструментов."
+      en: "Browser control for DeepSeek Harness: a separate visible Chrome window for manual sign-in, headless Playwright browser and context-saving on-demand tool loading."
+    summary: "Подключает экспериментальные провайдеры Browser Use DSH как бандл и добавляет собственное окно браузера без расширения. Инструменты браузера подгружаются по требованию через load_tools, поэтому в новом чате не занимают ~14,5 тыс. символов схем. Пакет не фиксирует версию DSH и переживает обновления приложения."
+    searchTerms: "browser use браузер chrome playwright автоматизация сайт ручной вход видимое окно headless on-demand devos"
+    features:
+      - "Видимое окно Chrome текущего чата (/browser-use visible, open, login, snapshot, click, fill) с паузой на ручной ввод пароля и кода."
+      - "Фоновый Playwright Chrome по умолчанию; опционально провайдеры Chrome DevTools MCP и Stagehand с переключением в настройках плагина."
+      - "Загрузка инструментов по требованию (toolLoading: on-demand) — в списке инструментов сразу виден только загрузчик load_tools и компактный каталог."
+      - "Защита субагентов и ограниченных пресетов (например, Chat): фоновые процессы браузера не запускаются там, где браузер не нужен."
+      - "Строки патча ссылаются на собственные подпути пакета без engines.dsh — обновление DSH не отключает плагин как несовместимый."
+    installNotes:
+      - "Работает на Windows (платформа win32); Chrome ищется автоматически в системных и пользовательских каталогах."
+      - "После установки полностью перезапустите DSH Desktop и создайте новый чат в режиме Standard (в пресете Chat браузер намеренно не поднимается)."
+      - "Одновременно должен быть включён только один провайдер изолированного режима (Playwright, Chrome DevTools или Stagehand). Видимое окно и расширение для личной вкладки не зависят от провайдера."
+
   - slug: "dsh-approval-reminder"
     group: "devos"
     npmPackage: "@devos-dsh/dsh-approval-reminder"
