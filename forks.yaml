@@ -124,3 +124,20 @@ forks:
     requiredFiles:
       - ".github/workflows/devos-publish.yml"
       - "cordis.patch.yml"
+
+  - slug: "dsh-mnemon"
+    npmPackage: "@devos-dsh/dsh-mnemon"
+    ourRepo: "alexey-marochkin/dsh-mnemon"
+    ourBranch: "main"
+    upstreamRepo: "omdsh-dev/dsh-mnemon"
+    upstreamNpm: "dsh-mnemon"
+    publishMode: "reusable-workflow"
+    requiredFiles:
+      - ".github/workflows/devos-publish.yml"
+      - "cordis.patch.yml"
+      - "README.md"
+      - "docs/ru/README.md"
+    forbiddenFiles:
+      - ".github/workflows/ci.yml"
+      - ".github/workflows/publish.yml"
+      - ".github/workflows/reject-docs-pr.yml"

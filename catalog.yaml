@@ -500,28 +500,29 @@ plugins:
   # =========================================================================
 
   - slug: "dsh-mnemon"
-    group: "recommended"
-    npmPackage: "dsh-mnemon"
+    group: "devos"
+    npmPackage: "@devos-dsh/dsh-mnemon"
     title: "Память и навыки (dsh-mnemon)"
-    author: "omdsh-dev"
+    author: "omdsh-dev · форк Developer OS"
     license: "MIT"
-    repository: "https://github.com/omdsh-dev/dsh-mnemon"
+    repository: "https://github.com/alexey-marochkin/dsh-mnemon"
     category: "memory"
-    labels: ["recommended", "ru"]
+    labels: ["devos", "ru"]
     icon: "dsh-mnemon.svg"
     description:
-      ru: "Рекомендуемый в DevOS плагин многоуровневой памяти и саморазвивающихся навыков для DSH: USER.md/MEMORY.md, документы проекта, пространства памяти и Git-синхронизация."
-      en: "DevOS-recommended layered memory and self-evolving skills plugin for DSH: USER.md/MEMORY.md, project documents, memory spaces and Git sync."
-    summary: "Многоуровневая система памяти и навыков для DeepSeek Harness со встроенным русским интерфейсом, визуальным редактором в боковой панели и синхронизацией между компьютерами через Git."
-    searchTerms: "mnemon память навыки skills user.md memory.md документы граф git синхронизация рекомендуемые devos"
+      ru: "Русскоязычный форк DSH Mnemon от Developer OS: многоуровневая память и навыки, полная русская документация и исправление ошибки mnemon_recall без активных пространств памяти."
+      en: "Developer OS Russian-localized fork of DSH Mnemon: layered memory and skills, full Russian docs, and a fix for spurious mnemon_recall errors when no Memory Space is active."
+    summary: "Русскоязычный форк Mnemon для DeepSeek Harness: память USER.md/MEMORY.md, документы проекта, пространства памяти, самоэволюционирующие навыки и Git-синхронизация — с полной русской документацией и без ложных ошибок полоски памяти хода."
+    searchTerms: "mnemon память навыки skills user.md memory.md документы граф git синхронизация форк русский devos"
     features:
       - "Три слоя памяти: оперативная (`USER.md` / `MEMORY.md`), документы проекта и долговременные пространства памяти."
-      - "Полоска памяти под каждым ходом агента: видно, какие факты прочитаны и обновлены."
-      - "Управление навыками (`SKILL.md`), версионирование и опциональная самоэволюция."
-      - "Резервное копирование и синхронизация между машинами через приватный Git-репозиторий."
+      - "Полоска памяти под каждым ходом агента: видно, какие факты прочитаны и обновлены — без ложной ошибки при пустых Пространствах памяти."
+      - "Полная русская документация в каталоге `docs/ru/` репозитория форка и русский интерфейс."
+      - "Управление навыками (`SKILL.md`), версионирование и синхронизация между машинами через приватный Git-репозиторий."
     installNotes:
-      - "В каталоге Developer OS публикуется оригинальный официальный пакет `dsh-mnemon` из npm без модификаций (русский интерфейс встроен автором)."
-      - "Для локальных Пространств памяти при необходимости дополнительно установите CLI: `npm install --global @mnemon-dev/mnemon`."
+      - "Публикуется пакет форка Developer OS `@devos-dsh/dsh-mnemon` (на базе апстрима `dsh-mnemon` 1.0.3). Официальные дочерние источники, стратегии и провайдеры `dsh-mnemon-*` устанавливаются вместе с ним из npm."
+      - "Полная документация на русском языке: https://github.com/alexey-marochkin/dsh-mnemon/tree/main/docs/ru/README.md"
+      - "Для локальных Пространств памяти (Mnemon Native) при необходимости установите CLI `npm install --global @mnemon-dev/mnemon` и создайте пространство в разделе «Память → Пространства памяти»."
 
   - slug: "dsh-free-search"
     group: "recommended"
