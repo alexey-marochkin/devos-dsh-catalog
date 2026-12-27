@@ -96,7 +96,7 @@ jobs:
             exit 1
           fi
           if [ -n "$ENGINES_DSH" ]; then
-            for TARGET_VER in "0.3.0-rc.4" "0.3.0"; do
+            for TARGET_VER in "0.3.0-rc.4" "0.3.0" "0.4.0-rc.1" "0.4.0"; do
               if ! npm exec --yes --package=semver -- semver -p "$TARGET_VER" -r "$ENGINES_DSH" >/dev/null 2>&1; then
                 echo "::error::Поле engines.dsh (\"$ENGINES_DSH\") несовместимо с целевой версией DSH $TARGET_VER"
                 exit 1
