@@ -495,6 +495,26 @@ plugins:
       - label: "Скачать тестовый Android APK (v0.8.2)"
         href: "../assets/dsh-mobile-android-0.8.2-debug-71fecb00.apk"
 
+  - slug: "dsh-docwiki-memory"
+    group: "devos"
+    npmPackage: "@devos-dsh/dsh-docwiki-memory"
+    title: "Память DocWiki"
+    author: "Alexey Marochkin"
+    license: "MIT"
+    repository: "https://github.com/alexey-marochkin/dsh-docwiki-memory"
+    category: "memory"
+    labels: ["devos", "ru"]
+    icon: "docwiki-memory.svg"
+    description:
+      ru: "Поиск в DocWiki и сохранение ответов из чата в базу знаний проекта. Страницы загружаются по запросу."
+      en: "Search DocWiki and save chat replies to your project knowledge base. Pages are loaded on demand."
+    summary: "Свяжите рабочую область DSH с разделом DocWiki, чтобы искать решения и сохранять ответы агента в нужный проект. Для работы требуется доступ к DocWiki через MCP."
+    searchTerms: "docwiki память знания поиск проекты черновики wiki memory mcp"
+    features:
+      - "Сохранение ответа прямо из чата с проверкой на секреты."
+      - "Черновики, журнал публикаций и настраиваемая автопубликация после валидации."
+      - "Поиск по запросу и ручная загрузка статистики пространства."
+
   # =========================================================================
   # 2. РЕКОМЕНДУЕМЫЕ СТОРОННИЕ ПЛАГИНЫ ДЛЯ DSH В СОСТАВЕ DEVOS (из npm)
   # =========================================================================
