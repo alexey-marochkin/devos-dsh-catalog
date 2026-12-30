@@ -96,7 +96,12 @@ jobs:
             exit 1
           fi
           if [ -n "$ENGINES_DSH" ]; then
-            for TARGET_VER in "0.3.0-rc.4" "0.3.0" "0.4.0-rc.1" "0.4.0"; do
+            TARGETS=("0.3.0-rc.4" "0.3.0" "0.4.0-rc.1" "0.4.0")
+            # Antigravity 3.x использует API DSH 0.4; для DSH 0.3 остаётся ветка 1.x.
+            if [[ "$GITHUB_REPOSITORY" == "alexey-marochkin/dsh-antigravity-acp-ru" && "$NAME" == "@devos-dsh/dsh-antigravity-acp-ru" && "$VERSION" == 3.* ]]; then
+              TARGETS=("0.4.0-rc.1" "0.4.0")
+            fi
+            for TARGET_VER in "${TARGETS[@]}"; do
               if ! npm exec --yes --package=semver -- semver -p "$TARGET_VER" -r "$ENGINES_DSH" >/dev/null 2>&1; then
                 echo "::error::Поле engines.dsh (\"$ENGINES_DSH\") несовместимо с целевой версией DSH $TARGET_VER"
                 exit 1
